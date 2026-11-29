@@ -229,9 +229,10 @@ fn the_level_3_optimizer_lists_nearby_catalog_drivers_for_a_single_cone() {
     let registry = builtin();
     let design = example("sealed-test");
     let all = combos(&design);
-    // Sealed + vented × current/alt driver × current/alt build (printed + thick sheet).
+    // Sealed + vented × current/alt driver × current/alt build, plus sealed internals
+    // (brace + sourced fill) on the current body/driver → ≤8.
     assert!(
-        all.len() >= 4 && all.len() <= 6 && all.len().is_multiple_of(2),
+        all.len() >= 4 && all.len() <= 8,
         "unexpected combo count {}",
         all.len()
     );
@@ -243,14 +244,11 @@ fn the_level_3_optimizer_lists_nearby_catalog_drivers_for_a_single_cone() {
         2,
         "expected one catalog alternative, got {ids:?}"
     );
-    // Multi-way still keeps the user's pair (no driver expansion); builds still expand.
+    // Multi-way still keeps the user's pair (no driver / internal expansion).
     let two_way = combos(&example("two-way-vented"));
-    assert!(
-        two_way.len() >= 4 && two_way.len() <= 8,
-        "unexpected two-way combo count {}",
-        two_way.len()
-    );
+    assert_eq!(two_way.len(), 4);
     assert!(two_way.iter().all(|c| c.driver_id.is_none()));
+    assert!(two_way.iter().all(|c| c.internal.is_none()));
     // A combo that names another driver actually installs it.
     let alt = all
         .iter()
@@ -293,9 +291,9 @@ fn the_level_3_optimizer_tries_another_build_and_free_proportions() {
     let design = example("sealed-test");
     let all = combos(&design);
     // Current body × (current + nearby driver) × sealed/vented + alt body × current driver
-    // × sealed/vented ≤ 6. Foam board is not an alt (≥ 9 mm sheets only).
+    // × sealed/vented + sealed internals (brace + fill) ≤ 8. Foam board is not an alt.
     assert!(
-        all.len() >= 4 && all.len() <= 6 && all.len().is_multiple_of(2),
+        all.len() >= 4 && all.len() <= 8,
         "unexpected combo count {}",
         all.len()
     );
@@ -354,12 +352,114 @@ fn the_level_3_optimizer_tries_another_build_and_free_proportions() {
         "{:?}",
         best.variables
     );
-    // Multi-way keeps the user's build method (no stock expansion).
+    // Multi-way keeps the user's build method (no stock / internal expansion).
     let two_way = combos(&example("two-way-vented"));
     assert_eq!(two_way.len(), 4);
     assert!(two_way
         .iter()
         .all(|c| matches!(c.body, Some(Body::Printed { .. }))));
+    assert!(two_way.iter().all(|c| c.internal.is_none()));
+}
+
+#[test]
+fn the_level_3_optimizer_tries_a_brace_and_sourced_chamber_fill() {
+    use seatlock_sim::optimize::Internal;
+
+    let registry = builtin();
+    let design = example("sealed-test");
+    let all = combos(&design);
+    assert!(
+        all.len() >= 6 && all.len() <= 8,
+        "unexpected combo count {}",
+        all.len()
+    );
+    let brace = all
+        .iter()
+        .find(|c| matches!(c.internal, Some(Internal::Brace)))
+        .expect("a sealed cross-brace combo");
+    assert!(!brace.vented);
+    assert_eq!(brace.driver_id.as_deref(), Some("test-woofer-a"));
+    assert!(matches!(brace.body, Some(Body::Printed { .. })));
+    let fill = all
+        .iter()
+        .find(|c| matches!(c.internal, Some(Internal::Fill { .. })))
+        .expect("a sealed sourced-fill combo");
+    let fill_id = match &fill.internal {
+        Some(Internal::Fill { id, .. }) => id.clone(),
+        _ => panic!("expected fill"),
+    };
+    assert!(
+        catalog::damping(&fill_id)
+            .and_then(|r| r
+                .get("status")
+                .and_then(|v| v.as_str().map(|s| s == "sourced")))
+            .unwrap_or(false),
+        "fill {fill_id} must be a sourced catalog damping material"
+    );
+    // Brace combo actually places an optimizer brace solid.
+    let braced = optimize_combo(
+        &design,
+        &OptimizeRequest {
+            seed: 9,
+            combo: brace.index,
+            evaluations: 4,
+        },
+        &registry,
+        &mut |_, _| true,
+    )
+    .unwrap();
+    assert!(
+        braced.notes.iter().any(|n| n.contains("cross-brace")),
+        "{:?}",
+        braced.notes
+    );
+    assert!(
+        braced.best[0]
+            .design
+            .speaker
+            .enclosure
+            .solids
+            .iter()
+            .any(|s| {
+                s.get("id").and_then(|v| v.as_str()) == Some("optimizer-brace")
+                    && s.get("kind").and_then(|v| v.as_str()) == Some("brace")
+            }),
+        "expected optimizer-brace on the best candidate: {:?}",
+        braced.best[0].design.speaker.enclosure.solids
+    );
+    // Fill combo packs the whole chamber with the sourced damping id.
+    let filled = optimize_combo(
+        &design,
+        &OptimizeRequest {
+            seed: 9,
+            combo: fill.index,
+            evaluations: 4,
+        },
+        &registry,
+        &mut |_, _| true,
+    )
+    .unwrap();
+    assert!(
+        filled
+            .notes
+            .iter()
+            .any(|n| n.contains("damping fill") && n.contains(&fill_id)),
+        "{:?}",
+        filled.notes
+    );
+    let chambers = &filled.best[0].design.speaker.enclosure.chambers;
+    assert_eq!(chambers.len(), 1);
+    assert_eq!(
+        chambers[0].get("fill").and_then(|v| v.as_str()),
+        Some(fill_id.as_str())
+    );
+    // Tubes and multi-way do not get internal combos (no invented layouts).
+    assert!(combos(&example("pvc-tube"))
+        .iter()
+        .all(|c| c.internal.is_none()));
+    assert!(combos(&example("two-way-vented"))
+        .iter()
+        .all(|c| c.internal.is_none()));
 }
 
 #[test]

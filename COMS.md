@@ -45,25 +45,42 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Active thread
 
-### 2026-11-26 — Cursor — Handoff: start here. Level 3 remainder after combo-cap merge
+### 2026-11-29 — Cursor — Handoff: start here. Level 3 remainder after optimizer internals
 
 - **To:** next lead session (Claude or Cursor)
 - **Status:** handoff
-- **Context:** `main` after #57. Level 3.
+- **Context:** branch `cursor/l3-optimizer-internals-fbec` (PR onto `main`). Level 3.
 
-**Done this session:** Merged #53 (driver), #54 (proportions). Reviewed overlapping #56 vs `main` build/stock — kept ≥9 mm sheets (no foam), cherry-picked combo cap onto `main` as #57 (nearby drivers on current body only; multi-way build fixed; sealed-test ≤6). Closed #56 superseded.
+**Done this session:** Level 3 optimizer internal elements. Sealed + current body + current driver only: mid-height cross-brace combo and one sourced chamber-fill combo (cheapest priced damping, else lowest σ — polyester wadding with today’s catalog). Applied after rebuild so size matches. Partitions deferred (rebuild refuses listed chambers; do not invent multi-chamber layouts). Single-cone ≤8 combos; multi-way/tubes unchanged. README 11.3 / wiki / page tooltip updated.
 
 **Open, in order:**
-1. Level 3 optimizer: internal elements (braces / partitions / chamber fill — only with sourced catalog models; do not invent; cap discrete combo count).
+1. Merge this PR when Check is green.
 2. Optional BEM high-ka lit-gap only if it blocks.
 3. Criton leftovers only if a source appears.
 4. Optional: second backup remote / Pro protect-`main`.
+5. Deeper generator / PR Map/Cap/Rap in FDTD (leave labeled) / other Level 3 remainder.
+
+**Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers.
+
+**Last check:** `cargo test -p seatlock-sim --release --test compare` 11 passed (incl. brace/fill); clippy `-D warnings` on seatlock-sim; fmt ok.
+
+**Next step:** merge when green; then optional BEM/Criton/backup or deeper generator.
+
+### 2026-11-26 — Cursor — Handoff: start here. Level 3 remainder after combo-cap merge (superseded)
+
+- **To:** next lead session (Claude or Cursor)
+- **Status:** handoff
+- **Context:** `main` after #57. Level 3. Superseded by internals above.
+
+**Done this session:** Merged #53 (driver), #54 (proportions). Reviewed overlapping #56 vs `main` build/stock — kept ≥9 mm sheets (no foam), cherry-picked combo cap onto `main` as #57 (nearby drivers on current body only; multi-way build fixed; sealed-test ≤6). Closed #56 superseded.
+
+**Open, in order:** superseded.
 
 **Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt.
 
 **Last check:** #57 Check green; merge `af3783f`.
 
-**Next step:** Level 3 optimizer internal elements (sourced only), or optional BEM/Criton/backup.
+**Next step:** none (superseded).
 
 ### 2026-11-26 — Cursor — Handoff: start here. Level 3 remainder after #56 review (superseded)
 
@@ -819,6 +836,7 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Resolved
 
+- 2026-11-29: Level 3 optimizer internals (sealed cross-brace + sourced fill; partitions deferred; ≤8 combos) on branch for PR.
 - 2026-11-26: PR #57 combo-cap merged to `main` (Check green); PR #56 closed superseded.
 - 2026-11-26: PR #56 reviewed — combo cap kept; foam-board alt rejected; PR closed superseded.
 - 2026-11-26: Level 3 optimizer build/stock (printed ↔ sheet ≥ 9 mm; tubes current-only) ported onto `main` after PR #55 review; free proportions API kept.

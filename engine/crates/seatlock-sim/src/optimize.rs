@@ -1,6 +1,7 @@
 //! The optimizer (README section 11.3): the cheapest design that meets the target.
-//! Discrete choices (sealed or vented, crossover slope, Level 3 catalog driver, and Level 3
-//! build method / stock) are combos; each combo searches box volume, free proportions
+//! Discrete choices (sealed or vented, crossover slope, Level 3 catalog driver, Level 3
+//! build method / stock, and Level 3 internal elements — a cross-brace or a sourced
+//! chamber fill) are combos; each combo searches box volume, free proportions
 //! (box / sheet box), tuning, crossover frequency, and gains with Nelder-Mead, correcting
 //! and scoring every candidate.
 //!
@@ -33,6 +34,27 @@ fn default_evaluations() -> usize {
     30
 }
 
+/// Level 3 internal element applied after the cabinet is rebuilt (brace geometry, or a
+/// sourced damping fill packing the whole air). Partitions are not offered: the rebuild
+/// path cannot reshape multi-chamber cabinets yet.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Internal {
+    /// A left–right brace bar at mid height (README 6.2), sized to the rebuilt box.
+    Brace,
+    /// Whole-chamber fill from `catalog/damping/` (sourced only).
+    Fill { id: String, name: String },
+}
+
+impl Internal {
+    fn label_suffix(&self) -> String {
+        match self {
+            Internal::Brace => ", cross-brace".into(),
+            Internal::Fill { name, .. } => format!(", {name} fill"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Combo {
     pub index: usize,
@@ -48,6 +70,11 @@ pub struct Combo {
     /// Passive boards leave this unset.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub body: Option<Body>,
+    /// Level 3 internal element (brace or sourced chamber fill). Passive and multi-way leave
+    /// this unset. Only the current body + current driver + sealed path expands these, so
+    /// a single-cone search stays near eight combos.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub internal: Option<Internal>,
 }
 
 /// One scored candidate, with the variables that made it.
@@ -97,14 +124,16 @@ pub fn combos(design: &DesignFile) -> Vec<Combo> {
             crossover_order: None,
             driver_id: None,
             body: None,
+            internal: None,
         }];
     }
     let current_body = Body::of(design);
     let drivers = driver_choices(design);
     let builds = build_choices(design);
     let mut out = Vec::new();
-    // Cap workers (from PR #56 review): nearby drivers only with the design's current body;
-    // alternate build keeps the current driver only. Sealed-test stays ≤6 combos.
+    // Cap workers (from PR #56 / #57): nearby drivers only with the design's current body;
+    // alternate build keeps the current driver only. Internal elements (brace / sourced
+    // fill) expand only on sealed + current body + current driver, so sealed-test stays ≤8.
     for (body_i, body) in builds.iter().enumerate() {
         let drivers_here: Vec<_> = if body_i == 0 {
             drivers.clone()
@@ -149,12 +178,91 @@ pub fn combos(design: &DesignFile) -> Vec<Combo> {
                         crossover_order: order,
                         driver_id: driver.as_ref().map(|(id, _)| id.clone()),
                         body: Some(body.clone()),
+                        internal: None,
                     });
                 }
             }
         }
     }
+    // Level 3 internals: one cross-brace and one sourced damping fill, sealed only, on the
+    // current body and current driver. Partitions wait until rebuild can reshape chambers.
+    if !multi_way(design) {
+        if let Some(driver) = drivers.first().cloned().flatten() {
+            if matches!(current_body, Body::Printed { .. } | Body::Sheet { .. }) {
+                for internal in internal_choices() {
+                    out.push(Combo {
+                        index: out.len(),
+                        label: format!("Sealed{}", internal.label_suffix()),
+                        vented: false,
+                        crossover_order: None,
+                        driver_id: Some(driver.0.clone()),
+                        body: Some(current_body.clone()),
+                        internal: Some(internal),
+                    });
+                }
+            }
+        }
+    }
+    // Re-index after the optional internal append (indexes already match push order).
+    for (index, combo) in out.iter_mut().enumerate() {
+        combo.index = index;
+    }
     out
+}
+
+/// Discrete internal recipes for Level 3: a mid-height cross-brace, and the cheapest sourced
+/// damping fill. Empty when the catalog has no sourced damping (brace alone still runs).
+fn internal_choices() -> Vec<Internal> {
+    let mut out = vec![Internal::Brace];
+    if let Some((id, name)) = cheapest_sourced_fill() {
+        out.push(Internal::Fill { id, name });
+    }
+    out
+}
+
+/// One sourced damping material for the optimizer fill combo: priced ones first (cheapest),
+/// else lowest flow resistivity. Never invents a fill; never proposes `test-*`.
+fn cheapest_sourced_fill() -> Option<(String, String)> {
+    let mut candidates: Vec<(f64, f64, String, String)> = catalog::all("catalog/damping/")
+        .into_iter()
+        .filter_map(|record| {
+            if record.get("status").and_then(Value::as_str) != Some("sourced") {
+                return None;
+            }
+            if record.get("kind").and_then(Value::as_str) != Some("damping") {
+                return None;
+            }
+            let id = record.get("id").and_then(Value::as_str)?;
+            if id.starts_with("test-") {
+                return None;
+            }
+            let sigma = record
+                .get("flow_resistivity_pa_s_m2")
+                .and_then(Value::as_f64)
+                .filter(|s| *s > 0.0)?;
+            let price = record
+                .pointer("/price/amount")
+                .and_then(Value::as_f64)
+                .unwrap_or(f64::MAX);
+            let name = record
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or(id)
+                .to_string();
+            // Short label for the combo line (first clause / before a comma).
+            let short = name.split(',').next().unwrap_or(&name).trim().to_string();
+            Some((price, sigma, id.to_string(), short))
+        })
+        .collect();
+    candidates.sort_by(|a, b| {
+        a.0.total_cmp(&b.0)
+            .then_with(|| a.1.total_cmp(&b.1))
+            .then_with(|| a.2.cmp(&b.2))
+    });
+    candidates
+        .into_iter()
+        .next()
+        .map(|(_, _, id, name)| (id, name))
 }
 
 /// Discrete build / stock choices for Level 3: the design's current body plus one nearby
@@ -577,7 +685,7 @@ fn candidate_design(
         }
     }
     let body = combo.body.clone().unwrap_or_else(|| Body::of(base));
-    let (rebuilt, _) = rebuild_to_proportions(&design, &body, volume, proportions, registry)?;
+    let (mut rebuilt, _) = rebuild_to_proportions(&design, &body, volume, proportions, registry)?;
     // The port must fit inside the cabinet's depth.
     if combo.vented {
         let depth = rebuilt
@@ -604,7 +712,96 @@ fn candidate_design(
             ));
         }
     }
+    // Level 3 internals after rebuild so brace/fill match the new size (chambers empty until
+    // fill is applied; rebuild refuses listed chambers).
+    if let Some(internal) = &combo.internal {
+        apply_internal(&mut rebuilt, internal)?;
+    }
     Ok((rebuilt, named))
+}
+
+/// Wall thickness from a rebuilt box / sheet box outer.
+fn outer_wall_m(design: &DesignFile) -> f64 {
+    let outer = &design.speaker.enclosure.outer;
+    outer
+        .fields
+        .get("wall_m")
+        .and_then(Value::as_f64)
+        .or_else(|| {
+            outer
+                .fields
+                .get("stock_id")
+                .and_then(Value::as_str)
+                .and_then(|id| {
+                    catalog::stock(id)
+                        .and_then(|r| r.get("thickness_m").and_then(Value::as_f64))
+                        .or_else(|| {
+                            catalog::stock(id).and_then(|r| {
+                                r.pointer("/sizes/0/thickness_m").and_then(Value::as_f64)
+                            })
+                        })
+                })
+        })
+        .unwrap_or(0.008)
+}
+
+/// Apply a Level 3 internal recipe to a rebuilt single-chamber box.
+fn apply_internal(design: &mut DesignFile, internal: &Internal) -> Result<(), String> {
+    let outer = &design.speaker.enclosure.outer;
+    if !matches!(outer.kind.as_str(), "box" | "sheet_box") {
+        return Err("internal elements need a printed or sheet box.".into());
+    }
+    let width = outer
+        .fields
+        .get("width_m")
+        .and_then(Value::as_f64)
+        .ok_or("the rebuilt box has no width.")?;
+    let height = outer
+        .fields
+        .get("height_m")
+        .and_then(Value::as_f64)
+        .ok_or("the rebuilt box has no height.")?;
+    let depth = outer
+        .fields
+        .get("depth_m")
+        .and_then(Value::as_f64)
+        .ok_or("the rebuilt box has no depth.")?;
+    let wall = outer_wall_m(design);
+    let (x0, x1) = (wall, width - wall);
+    let (y0, y1) = (wall, depth - wall);
+    let (z0, z1) = (wall, height - wall);
+    if x1 <= x0 || y1 <= y0 || z1 <= z0 {
+        return Err("the rebuilt box has no inside air for internal elements.".into());
+    }
+    match internal {
+        Internal::Brace => {
+            // Left–right bar at mid height (README 6.2 / walls brace check), ~10 mm square.
+            let half = 0.005;
+            let y_mid = 0.5 * (y0 + y1);
+            let z_mid = 0.5 * (z0 + z1);
+            design
+                .speaker
+                .enclosure
+                .solids
+                .retain(|solid| solid.get("id").and_then(Value::as_str) != Some("optimizer-brace"));
+            design.speaker.enclosure.solids.push(json!({
+                "id": "optimizer-brace",
+                "kind": "brace",
+                "min_m": [x0, y_mid - half, z_mid - half],
+                "max_m": [x1, y_mid + half, z_mid + half],
+            }));
+        }
+        Internal::Fill { id, .. } => {
+            // One chamber packing the whole inside so everyday Cap + FDTD Rayleigh hear it.
+            design.speaker.enclosure.chambers = vec![json!({
+                "id": "main",
+                "min_m": [x0, y0, z0],
+                "max_m": [x1, y1, z1],
+                "fill": id,
+            })];
+        }
+    }
+    Ok(())
 }
 
 /// Ranks candidates (README section 11.2): meeting the target and cheaper first; then smaller
@@ -754,6 +951,7 @@ fn optimize_passive(
         crossover_order: None,
         driver_id: None,
         body: None,
+        internal: None,
     };
     let passive = design
         .dsp
@@ -1023,6 +1221,15 @@ pub fn optimize_combo(
         let current = Body::of(&design);
         if body != &current {
             notes.push(format!("Build method set to {}.", body.label()));
+        }
+    }
+    if let Some(internal) = &combo.internal {
+        match internal {
+            Internal::Brace => notes
+                .push("Candidates get a mid-height cross-brace that splits the side walls.".into()),
+            Internal::Fill { id, name } => notes.push(format!(
+                "Candidates pack the chamber with sourced damping fill {name} ({id})."
+            )),
         }
     }
     if design.speaker.radiators.iter().any(|part| {
