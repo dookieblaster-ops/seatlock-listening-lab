@@ -109,7 +109,7 @@ The work queue, with files and pitfalls, is the newest handoff at the top of `CO
 
 The full history is in `docs/status-history.md`. The latest state:
 
-- 2026-11-29, Cursor cloud: continue-vs-wrap operating rule (README 1.2 step 6 + 1.4 table; COMS lead standing rules; `docs/new-chat.md`; STATUS how-work-is-done). Docs only.
+- 2026-11-29, Cursor cloud: continue-vs-wrap operating rule (#59 Check green; fast-forwarded to `main` as `393eaa0`). README 1.2 step 6 + 1.4 table; COMS lead standing rules; `docs/new-chat.md`; STATUS how-work-is-done. Docs only.
 - 2026-11-29, Cursor cloud (lead Check COMS): Level 3 optimizer internal elements (#58) — sealed + current body/driver combos for a mid-height cross-brace and one sourced chamber fill (cheapest priced damping, else lowest σ; polyester wadding with current catalog). Partitions deferred (rebuild refuses listed chambers). Combo cap ≤8. Check green; fast-forwarded to `main` (`5133380`). Tests: `cargo test -p seatlock-sim --release --test compare` 11 passed; clippy `-D warnings` on sim; fmt ok.
 - 2026-11-26, Cursor cloud (lead Check COMS): #57 Check green; fast-forwarded combo-cap onto `main` (`af3783f`). Reviewed overlapping PR #56 vs `main` build/stock: kept ≥9 mm sheet rule (no foam board); cherry-picked combo cap; closed #56 superseded.
 - 2026-11-26, Cursor cloud (lead Check COMS): reviewed overlapping PR #56 vs `main` build/stock. Kept ≥9 mm sheet rule (no foam board). Cherry-picked combo cap (nearby drivers on current body only; multi-way no stock expand → 4 combos; sealed-test ≤6). Closed #56 superseded. CostQuality tooltip updated.

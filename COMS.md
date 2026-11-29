@@ -46,13 +46,13 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Active thread
 
-### 2026-11-29 — Cursor — Handoff: start here. Level 3 remainder; continue-vs-wrap rule in
+### 2026-11-29 — Cursor — Handoff: start here. Level 3 remainder after wrap-rule merge
 
 - **To:** next lead session (Claude or Cursor)
 - **Status:** handoff
-- **Context:** `main` after #58 + session wrap guidance. Level 3.
+- **Context:** `main` after #59. Level 3.
 
-**Done this session:** Level 3 optimizer internal elements (#58 on `main`). Operating rule added: after each finished queue item (and when the chat is long), evaluate continue vs wrap (README 1.4 / COMS standing rules); wrap with a true handoff and ask for a new chat when that is sharper.
+**Done this session:** #58 internals on `main`. #59 continue-vs-wrap rule on `main` (README 1.4 / COMS standing rules). This chat wrapped after those two items.
 
 **Open, in order:**
 1. Optional BEM high-ka lit-gap only if it blocks.
@@ -60,11 +60,11 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 3. Optional: second backup remote / Pro protect-`main`.
 4. Deeper generator / PR Map/Cap/Rap in FDTD (leave labeled) / other Level 3 remainder.
 
-**Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers.
+**Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers. Evaluate continue vs wrap after each finished item (README 1.4).
 
-**Last check:** docs-only this turn (README 1.2/1.4, COMS standing rules, `docs/new-chat.md`, STATUS how-work-is-done).
+**Last check:** #59 Check green; merge `393eaa0`.
 
-**Next step:** optional BEM lit-gap / Criton / backup, or deeper generator — preferably in a fresh chat if this one already shipped internals.
+**Next step:** open a fresh chat with `docs/new-chat.md`; then optional BEM/Criton/backup or deeper generator.
 
 ### 2026-11-26 — Cursor — Handoff: start here. Level 3 remainder after combo-cap merge (superseded)
 
@@ -836,7 +836,7 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Resolved
 
-- 2026-11-29: Continue-vs-wrap rule added to README 1.4 / COMS standing rules / `docs/new-chat.md`.
+- 2026-11-29: PR #59 continue-vs-wrap rule merged to `main` (Check green; README 1.4 / COMS standing rules / `docs/new-chat.md`).
 - 2026-11-29: PR #58 Level 3 optimizer internals reviewed and merged to `main` (Check green; sealed cross-brace + sourced fill; partitions deferred; ≤8 combos).
 - 2026-11-26: PR #57 combo-cap merged to `main` (Check green); PR #56 closed superseded.
 - 2026-11-26: PR #56 reviewed — combo cap kept; foam-board alt rejected; PR closed superseded.
