@@ -44,5 +44,6 @@ Already in on `main`: L3 optimizer driver choice / build-stock (≥9 mm sheet; f
 - Post a new handoff at the top of `COMS.md`
 - Commit and push `main`
 - Reply to the owner in two or three plain sentences (what works, what is next)
+- After that item (or when the chat is long): decide continue vs wrap (README 1.4 / COMS standing rules). If wrap is better, say so and stop; the owner pastes this file into a new chat.
 
 Older COMS threads live in `docs/coms-archive.md`.

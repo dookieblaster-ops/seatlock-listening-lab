@@ -37,6 +37,7 @@ The owner designs speakers and directs this project in plain language. The owner
 3. Choose work using the level rule in section 12.
 4. Work in small commits. Every commit leaves `./check.sh` passing.
 5. Before you stop, update `STATUS.md`, keep `docs/wiki/` true if architecture moved, post a handoff in `COMS.md` that the next session can start from without asking anyone, commit, and push.
+6. **Evaluate continue vs wrap** (section 1.4). After finishing a queue item, or when the chat is getting long, decide whether the next work is better in this session or in a fresh chat. Do not grind on indefinitely.
 
 You start each session with no memory of the last one. Whatever is not in the repository is lost, so `STATUS.md` and the newest handoff have to be true at the end of every session.
 
@@ -61,6 +62,16 @@ Each chat is a separate session with no memory of the others. Sessions pass work
 | Helper | Another coding agent: a second Claude chat, or a Cursor agent on a branch | Implements the assignment the lead posted, on its own branch. Runs the checks, keeps commits small, updates wiki articles for parts that assignment changes, and reports only verified results. Escalates gaps in the spec to the lead through `COMS.md`. Never merges into `main`. |
 
 Only one lead session works on `main` at a time. When a task needs a stronger model than the one in use, the lead tells the owner and posts a brief in `COMS.md` for that session; `STATUS.md` records which work is held for it.
+
+**Continue in this chat, or hand off and open a new one.** A new chat is often cheaper and sharper than a very long one. After each finished queue item (and whenever the session feels heavy), the lead judges which is better and acts on it — do not wait for the owner to notice drift.
+
+| Prefer to **continue** here when | Prefer to **wrap** (handoff + ask for a new chat) when |
+| --- | --- |
+| Mid-flight on one item: uncommitted work, open PR waiting on Check, or a short owner follow-up on the same change | The item is done on `main` (or its PR is green and merged) and the next open item is a different topic or track |
+| Context is still light and the next step is the natural next edit of the same change | The chat is long: many rounds, large diffs already landed, repeated rereads of the same docs, or quality is slipping (missed pitfalls, weak checks, redoing work) |
+| Reviewing or merging a helper branch you already pulled into this session | About to start a large new item after shipping the previous one, or the owner asks to wrap |
+
+When wrapping: make `STATUS.md` and the newest `COMS.md` handoff true, commit, push, then tell the owner in plain language that a fresh chat is better and they can paste from `docs/new-chat.md`. Do not ask whether to keep going on the same unfinished queue item (section 1.4 lead duty); do recommend wrap when a new session would do better work.
 
 Message format, thread rules, and the live board are in `COMS.md`. Older threads move to `docs/coms-archive.md`. Product decisions for the owner still belong in `STATUS.md` (section 1.1), not in `COMS.md`.
 

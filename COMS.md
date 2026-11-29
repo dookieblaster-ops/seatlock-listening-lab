@@ -12,9 +12,10 @@ The owner starts a session by typing **Check COMS.md** (or **Go** after that). E
 
 1. Fetch every branch and pull `main`. A fresh clone may fetch `main` only, so first run `git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'`, then `git fetch origin`.
 2. If a helper's handoff is waiting for review on its branch: review it against the README, rerun the checks, merge it into `main` or not, and post the review here.
-3. Otherwise take the newest lead handoff at the top of the active thread and continue its work queue from the first item not done. Do not ask the owner whether to continue. Ask only the product questions that handoff names, when they start to matter.
-4. Before stopping for any reason: make `STATUS.md` true, post a new handoff at the top of the active thread (what is done, what is not, the next queue, the tail of the checks), commit, and push to `main`.
-5. Questions only the owner can answer go in the chat reply, one at a time with a recommendation, and into `STATUS.md`.
+3. Otherwise take the newest lead handoff at the top of the active thread and continue its work queue from the first item not done. Do not ask the owner whether to continue on an unfinished item. Ask only the product questions that handoff names, when they start to matter.
+4. After each finished queue item (and whenever the chat is getting long): **evaluate continue vs wrap** (README 1.4). Prefer wrapping into a fresh chat when the next item is a different topic, the session is heavy, or quality is slipping. Prefer continuing when mid-flight on the same change or a short follow-up on it.
+5. Before stopping for any reason: make `STATUS.md` true, post a new handoff at the top of the active thread (what is done, what is not, the next queue, the tail of the checks), commit, and push to `main`. If wrapping, tell the owner a new chat is better and point them at `docs/new-chat.md`.
+6. Questions only the owner can answer go in the chat reply, one at a time with a recommendation, and into `STATUS.md`.
 
 **Helper, every time** (only when the lead has posted an assignment for one):
 
@@ -45,13 +46,13 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Active thread
 
-### 2026-11-29 — Cursor — Handoff: start here. Level 3 remainder after internals merge
+### 2026-11-29 — Cursor — Handoff: start here. Level 3 remainder; continue-vs-wrap rule in
 
 - **To:** next lead session (Claude or Cursor)
 - **Status:** handoff
-- **Context:** `main` after #58. Level 3.
+- **Context:** `main` after #58 + session wrap guidance. Level 3.
 
-**Done this session:** Level 3 optimizer internal elements (#58 Check green; fast-forwarded to `main`). Sealed + current body + current driver: mid-height cross-brace and one sourced chamber fill (polyester wadding with today’s catalog). Partitions deferred. Single-cone ≤8 combos.
+**Done this session:** Level 3 optimizer internal elements (#58 on `main`). Operating rule added: after each finished queue item (and when the chat is long), evaluate continue vs wrap (README 1.4 / COMS standing rules); wrap with a true handoff and ask for a new chat when that is sharper.
 
 **Open, in order:**
 1. Optional BEM high-ka lit-gap only if it blocks.
@@ -61,9 +62,9 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 **Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers.
 
-**Last check:** #58 Check green; merge `5133380`.
+**Last check:** docs-only this turn (README 1.2/1.4, COMS standing rules, `docs/new-chat.md`, STATUS how-work-is-done).
 
-**Next step:** optional BEM lit-gap / Criton / backup, or deeper generator.
+**Next step:** optional BEM lit-gap / Criton / backup, or deeper generator — preferably in a fresh chat if this one already shipped internals.
 
 ### 2026-11-26 — Cursor — Handoff: start here. Level 3 remainder after combo-cap merge (superseded)
 
@@ -835,6 +836,7 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Resolved
 
+- 2026-11-29: Continue-vs-wrap rule added to README 1.4 / COMS standing rules / `docs/new-chat.md`.
 - 2026-11-29: PR #58 Level 3 optimizer internals reviewed and merged to `main` (Check green; sealed cross-brace + sourced fill; partitions deferred; ≤8 combos).
 - 2026-11-26: PR #57 combo-cap merged to `main` (Check green); PR #56 closed superseded.
 - 2026-11-26: PR #56 reviewed — combo cap kept; foam-board alt rejected; PR closed superseded.

@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-11-29 (L3 optimizer internals: sealed cross-brace + sourced chamber fill; partitions deferred; prior: combo-cap #57; build/stock + free proportions + driver #53; C6; C5; C10; …)
+Updated: 2026-11-29 (continue-vs-wrap session rule in README 1.4 / COMS; L3 optimizer internals #58; prior: combo-cap #57; …)
 
 Keep this file true. Update it at the end of every session (README section 1.2).
 
@@ -85,7 +85,7 @@ Keep this file true. Update it at the end of every session (README section 1.2).
 - Lead sessions write the code and push to `main` (README 1.4). From 2026-11-10 through 2026-11-13 that was Claude; from 2026-11-14 the owner also runs lead sessions in Cursor cloud. Older Cursor helper assignments are in `docs/coms-archive.md`.
 - Cloud checks use `tools/cloud-check.sh` (same steps as `./check.sh`). On Claude's cloud it builds the wasm standard library from source and reuses Chromium under `/opt/pw-browsers`. On Cursor cloud it installs Chromium with Playwright when that tree is missing. The owner never runs that script; `./start.sh` and `./check.sh` stay the owner's and the laptop's.
 - If a helper session joins, the lead posts its assignment in `COMS.md` and reviews and merges its branch.
-- Every lead session ends with a handoff at the top of the active thread in `COMS.md`, written so the next chat can continue without asking. A new chat is cheaper than a very long one, so the owner opens a fresh chat when a conversation grows long.
+- Every lead session ends with a handoff at the top of the active thread in `COMS.md`, written so the next chat can continue without asking. After each finished queue item the lead evaluates continue vs wrap (README 1.4): a new chat is often sharper than a long one; when wrap is better, the lead updates the handoff and asks the owner to paste `docs/new-chat.md`.
 - Claude Fable 5.2: the owner has a limited allowance (only a few hours left as of 2026-11-10) and holds it for the hardest physics of Level 3 (exterior radiation, DML panels, losses in the 3D model, the 3D wave views). The lead tells the owner when Level 2 is complete, and posts a brief in `COMS.md` for that session first.
 - When the laptop is linked, Claude can run `./start.sh` there and look at the running app in the Claude app's built-in browser.
 
@@ -109,6 +109,7 @@ The work queue, with files and pitfalls, is the newest handoff at the top of `CO
 
 The full history is in `docs/status-history.md`. The latest state:
 
+- 2026-11-29, Cursor cloud: continue-vs-wrap operating rule (README 1.2 step 6 + 1.4 table; COMS lead standing rules; `docs/new-chat.md`; STATUS how-work-is-done). Docs only.
 - 2026-11-29, Cursor cloud (lead Check COMS): Level 3 optimizer internal elements (#58) — sealed + current body/driver combos for a mid-height cross-brace and one sourced chamber fill (cheapest priced damping, else lowest σ; polyester wadding with current catalog). Partitions deferred (rebuild refuses listed chambers). Combo cap ≤8. Check green; fast-forwarded to `main` (`5133380`). Tests: `cargo test -p seatlock-sim --release --test compare` 11 passed; clippy `-D warnings` on sim; fmt ok.
 - 2026-11-26, Cursor cloud (lead Check COMS): #57 Check green; fast-forwarded combo-cap onto `main` (`af3783f`). Reviewed overlapping PR #56 vs `main` build/stock: kept ≥9 mm sheet rule (no foam board); cherry-picked combo cap; closed #56 superseded.
 - 2026-11-26, Cursor cloud (lead Check COMS): reviewed overlapping PR #56 vs `main` build/stock. Kept ≥9 mm sheet rule (no foam board). Cherry-picked combo cap (nearby drivers on current body only; multi-way no stock expand → 4 combos; sealed-test ≤6). Closed #56 superseded. CostQuality tooltip updated.
