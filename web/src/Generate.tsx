@@ -2,7 +2,14 @@ import { useRef, useState } from "react";
 
 import { CostPlot, HEADER, rank, runJob, ScoreCells, type Score } from "./CostQuality";
 
-type Family = { index: number; label: string; outer: string; layout: string; face: string };
+type Family = {
+  index: number;
+  label: string;
+  outer: string;
+  layout: string;
+  face: string;
+  rear_woofer?: boolean;
+};
 type Generated = { family: number; summary: string; score: Score; design: unknown };
 type FamilyResult = {
   family: Family;
@@ -93,7 +100,8 @@ export function Generate({ text, onOpen }: { text: string; onOpen: (design: unkn
       }
       // README 11.4: check the best with the 3D models and say what changed.
       const family = families[top.family];
-      const outside = family.face !== "front";
+      // A rear woofer faces away even when the family's front driver faces the listener.
+      const outside = family.face !== "front" || family.rear_woofer === true;
       setNote(outside ? "Checking the top cabinet with the outside in 3D..." : "Checking the top cabinet in full 3D...");
       try {
         const request = outside
@@ -124,7 +132,8 @@ export function Generate({ text, onOpen }: { text: string; onOpen: (design: unkn
       <h2>Generate cabinets</h2>
       <p>
         The lab proposes whole cabinets: the outer form, the inside (sealed, ported, or a folded line), a driver from
-        the catalog, where it sits, and which way it faces. Each is corrected and scored like any design, and the
+        the catalog, where it sits, and which way it faces, including the same woofer on the front and on the back.
+        Each is corrected and scored like any design, and the
         closest to the quality target for the least money comes first. The settings of the design that is open
         (target, room, amplifier, print material) are kept.
       </p>

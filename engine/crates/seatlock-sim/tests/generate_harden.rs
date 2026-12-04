@@ -19,6 +19,8 @@ fn multi_source_families_throw_out_far_fewer_than_they_score() {
         "Box, folded line, woofer and tweeter",
         "Box, ported, two woofers around a tweeter",
         "Box, ported, woofer and tweeter",
+        "Box, sealed, woofer in front and one facing back",
+        "Box, ported, woofer in front and one facing back",
     ] {
         let family = families()
             .into_iter()

@@ -50,9 +50,14 @@ pub struct Family {
     #[serde(default = "one")]
     pub ways: u32,
     /// Bass drivers: 2 puts a second one above the tweeter, in the same chamber and on the
-    /// same channel settings (a woofer, tweeter, woofer column).
+    /// same channel settings (a woofer, tweeter, woofer column), unless `rear_woofer` puts
+    /// that second driver on the back instead.
     #[serde(default = "one")]
     pub woofers: u32,
+    /// The same bass driver again, on the back, sharing the front driver's chamber and
+    /// processing. The cabinet is judged in a room because that driver faces away.
+    #[serde(default)]
+    pub rear_woofer: bool,
 }
 
 fn one() -> u32 {
@@ -103,6 +108,7 @@ pub fn families() -> Vec<Family> {
                 face: face.into(),
                 ways,
                 woofers,
+                rear_woofer: false,
             });
         };
     let mut push_ways = |label: String, outer: &str, layout: &str, face: &str, ways: u32| {
@@ -168,6 +174,23 @@ pub fn families() -> Vec<Family> {
         ("Box, ported, three-way", "vented", 3, 1),
     ] {
         push_full(label.into(), "box", layout, "front", ways, woofers);
+    }
+    // A woofer on the back with the same woofer in front (README 11.4). Added last so
+    // earlier families keep their numbers. No tweeter: both radiators are that woofer.
+    for (label, layout) in [
+        ("Box, sealed, woofer in front and one facing back", "sealed"),
+        ("Box, ported, woofer in front and one facing back", "vented"),
+    ] {
+        out.push(Family {
+            index: out.len(),
+            label: label.into(),
+            outer: "box".into(),
+            layout: layout.into(),
+            face: "front".into(),
+            ways: 1,
+            woofers: 2,
+            rear_woofer: true,
+        });
     }
     out
 }
@@ -295,7 +318,11 @@ fn build(
 ) -> Result<Built, String> {
     let part = &parts[((x[0] * parts.len() as f64) as usize).min(parts.len() - 1)];
     let cone = (4.0 * part.sd_m2 / std::f64::consts::PI).sqrt();
-    let deep = lerp(0.7, 1.6, x[3]);
+    let mut deep = lerp(0.7, 1.6, x[3]);
+    if family.rear_woofer {
+        // Two magnets point at each other, so a shallow box cannot be built.
+        deep = deep.max(1.15);
+    }
     let shape_t = x[6];
     let line = family.layout == "line";
     let tweeter = match family.ways {
@@ -333,7 +360,10 @@ fn build(
     // buildable sizes more often (the 8 in budget woofers made short throws common).
     let mut tall = lerp(1.0, 2.4, x[2]);
     let mut volume = 0.0015 * (40.0f64 / 1.5).powf(x[1]);
-    let tall_floor = if family.woofers > 1 {
+    let tall_floor = if family.rear_woofer {
+        // One driver on the front face; the mate is on the back, not stacked above.
+        1.15
+    } else if family.woofers > 1 {
         2.0
     } else if line && tweeter.is_some() {
         2.2
@@ -347,7 +377,9 @@ fn build(
         1.0
     };
     tall = tall.max(tall_floor);
-    let volume_floor = if family.woofers > 1 {
+    let volume_floor = if family.rear_woofer {
+        0.018
+    } else if family.woofers > 1 {
         0.012
     } else if line && tweeter.is_some() {
         0.01
@@ -380,18 +412,44 @@ fn build(
             }
             w *= (volume / air).cbrt();
         }
-        let [_ow, oh, od] = size;
+        let [ow, oh, od] = size;
         let face_h = match family.face.as_str() {
             "top" => od,
             _ => oh,
         };
         let need =
             part.outer_m + stack_on_face + 2.0 * WALL_M + 0.012 + if line { 0.22 } else { 0.0 };
-        if face_h + 1e-9 >= need {
+        // Opposed woofers only: each magnet reaches in from its own face, and growing the
+        // depth must not leave the box narrower than the flange. Other families keep the
+        // face-height grow below, unchanged.
+        let depth_need = if family.rear_woofer {
+            2.0 * part.depth_m + 2.0 * WALL_M + 0.02
+        } else {
+            0.0
+        };
+        let width_need = if family.rear_woofer {
+            part.outer_m + 2.0 * WALL_M + 0.012
+        } else {
+            0.0
+        };
+        let face_ok = face_h + 1e-9 >= need;
+        let width_ok = ow + 1e-9 >= width_need;
+        let depth_ok = od + 1e-9 >= depth_need;
+        if face_ok && width_ok && depth_ok {
             break;
         }
-        tall = (tall * 1.18).min(3.6);
-        volume = (volume * 1.12).min(0.06);
+        if !face_ok {
+            tall = (tall * 1.18).min(3.6);
+            volume = (volume * 1.12).min(0.06);
+        }
+        if family.rear_woofer && !depth_ok {
+            deep = (deep * 1.22).min(2.8);
+            volume = (volume * 1.12).min(0.06);
+        }
+        if family.rear_woofer && face_ok && depth_ok && !width_ok {
+            volume = (volume * 1.18).min(0.06);
+            deep = (deep / 1.08).max(1.15);
+        }
     }
     let [ow, oh, od] = size;
     if ow < part.outer_m + 2.0 * WALL_M + 0.012 {
@@ -690,14 +748,31 @@ fn build(
         named.push(("tweeter level dB".into(), level));
         summary.push_str(&format!(", {} above {f:.0} Hz", t.name));
     }
-    let facing = family.face != "front";
-    if facing {
+    if family.rear_woofer {
+        if od < 2.0 * part.depth_m + 2.0 * WALL_M + 0.02 {
+            return Err("the cabinet is too shallow for woofers on opposite faces.".into());
+        }
+        // Back-face u is mirrored, so half the width is still the center, at the same
+        // height as the front woofer. The two share the chamber and the same processing.
+        mounts.push(json!({
+            "id": "m-rear",
+            "surface": "back",
+            "at_m": [face_w / 2.0, at[1]],
+            "rear_into": "main",
+            "recess_m": 0.0
+        }));
+        radiators.push(json!({ "kind": "cone", "driver_id": part.id, "mount": "m-rear" }));
+        chains.push(chains[0].clone());
+        summary.push_str(", one woofer facing back");
+    }
+    let faces_away = family.face != "front" || family.rear_woofer;
+    if family.face != "front" {
         summary.push_str(match family.face.as_str() {
             "top" => ", facing up",
             _ => ", facing back",
         });
     }
-    let room = match (&base.speaker.room, facing) {
+    let room = match (&base.speaker.room, faces_away) {
         (Some(room), _) => serde_json::to_value(room).unwrap_or(Value::Null),
         (None, true) => default_room(),
         (None, false) => Value::Null,
@@ -796,7 +871,15 @@ pub fn generate_family(
             names(&mids)
         ));
     }
-    if family.woofers > 1 {
+    if family.rear_woofer {
+        notes.push(
+            "One woofer faces the listener and the same woofer faces back. They share one \
+             chamber and the same processing. A driver faces away, so these are judged in a \
+             room. The everyday model is rough for the rear driver: run the outside in 3D on \
+             a result before trusting it."
+                .into(),
+        );
+    } else if family.woofers > 1 {
         notes.push(
             "The two woofers share one chamber and the same processing, one above and one \
              below the tweeter."

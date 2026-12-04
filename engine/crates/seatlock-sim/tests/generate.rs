@@ -46,7 +46,10 @@ fn every_family_proposes_cabinets_that_can_be_built_and_scored() {
         assert_eq!(top.design.speaker.enclosure.mounts[0].surface, family.face);
         let report = seatlock_sim::geometry_report(&top.design).unwrap();
         assert!(report.can_export_print, "{:?}", report.warnings);
-        assert_eq!(top.design.speaker.room.is_some(), family.face != "front");
+        assert_eq!(
+            top.design.speaker.room.is_some(),
+            family.face != "front" || family.rear_woofer
+        );
         // As many sound sources as the family says, each with its own channel and, for a
         // two-way, a crossover; the tweeter is a real part on the front.
         let sources = (family.ways + family.woofers - 1) as usize;
@@ -96,6 +99,22 @@ fn every_family_proposes_cabinets_that_can_be_built_and_scored() {
                 top.design.speaker.radiators[0].fields["driver_id"],
                 top.design.speaker.radiators[1].fields["driver_id"]
             );
+        }
+        if family.rear_woofer {
+            let surfaces: Vec<_> = top
+                .design
+                .speaker
+                .enclosure
+                .mounts
+                .iter()
+                .map(|mount| mount.surface.as_str())
+                .collect();
+            assert!(
+                surfaces.contains(&"front") && surfaces.contains(&"back"),
+                "{surfaces:?}"
+            );
+            assert_eq!(top.design.speaker.radiators.len(), 2);
+            assert!(top.design.speaker.room.is_some());
         }
         // Best first.
         for pair in result.best.windows(2) {

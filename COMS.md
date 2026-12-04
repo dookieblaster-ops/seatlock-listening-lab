@@ -63,7 +63,40 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Active thread
 
-### 2026-12-04 — Cursor — Handoff: start here. Continue-dev prompt + progress bar
+### 2026-12-04 — Cursor — Handoff: start here. Front-and-back woofers on main
+
+- **To:** next lead session (Claude or Cursor)
+- **Status:** handoff
+- **Context:** `main` after the generator's front-and-back woofer families. Level 3, track I.
+
+**Progress:** 84% overall · Level 3 ≈ 78%
+`[████████████████░░░░] 84%`
+
+| Level | Done |
+| --- | ---: |
+| 0 Scaffold | 100% |
+| 1 One driver | 100% |
+| 2 Two-way | 100% |
+| 3 Novel / advanced | 78% |
+| 4 Real speakers | 0% |
+
+Track notes: `docs/progress-rubric.md` (track I 81). **E2E-3:** `rear-panel` covered; `folded-line` quick and detailed models in the default suite; full 3D half is an ignored test, run on request.
+
+**Done this session:** Judged the optional items and did not take them. The high-ka lit-gap does not block (CHK-BEM-2 still stops at ka 0.5; everyday radiation stays the baffle model). Criton leftovers still have no typed source (same CSS drawing and assembly guide; no flare size, no lining resistivity, 0.47 µF not a node list). Backup remote and protect-`main` still wait on the owner. Generator now proposes a sealed box and a ported box with the same woofer on the front and the back: one chamber, the same processing, judged in a room, box kept deep enough for both magnets. If that cabinet wins, the page checks it with the outside in 3D. Progress-bar docs from `cursor/continue-dev-prompt-877b` are on `main`.
+
+**Open, in order:**
+1. Optional BEM high-ka lit-gap only if it blocks (it does not today).
+2. Criton leftovers only if a typed source appears (do not read the drawing).
+3. Optional: second backup remote / Pro protect-`main`.
+4. Deeper generator remainder: where-the-money-matters view; broader families. PR Map/Cap/Rap in FDTD stays labeled. Optimizer partitions stay out until rebuild can reshape chambers.
+
+**Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers. Opposed-woofer depth and width growth applies only to the front-and-back families; do not change the other families' sizing loop or the throw-out bound to make a count pass. Evaluate continue vs wrap after each finished item (README 1.4). Refresh the progress bar when track scores or the queue change.
+
+**Last check:** `tools/cloud-check.sh` green on this machine (stable 1.100.1). Engine 340 passed, 0 failed. Browser 46 passed. Generate in the browser finished in 245 s.
+
+**Next step:** open a fresh chat and paste **Continue development** from `docs/new-chat.md`. Next work is the remainder of item 4 (where-the-money-matters, or another Level 3 gap), not the lit-gap.
+
+### 2026-12-04 — Cursor — Handoff: Continue-dev prompt + progress bar (superseded)
 
 - **To:** next lead session (Claude or Cursor)
 - **Status:** handoff

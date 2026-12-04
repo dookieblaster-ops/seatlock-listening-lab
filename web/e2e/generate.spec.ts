@@ -12,6 +12,7 @@ test("the lab generates cabinets, ranks them, checks the best in 3D, and opens o
     (window as unknown as { __SEATLOCK_GENERATE_EVALS?: number }).__SEATLOCK_GENERATE_EVALS = 6;
   });
   await page.goto("/");
+  await expect(page.getByTestId("generate")).toContainText("same woofer on the front and on the back");
   const example = path.resolve(import.meta.dirname, "../../designs/examples/sealed-test.seatlock.json");
   await page.getByTestId("open-design-input").setInputFiles(example);
   await expect(page.getByTestId("formula-solid")).toBeVisible({ timeout: 20_000 });
@@ -30,6 +31,7 @@ test("the lab generates cabinets, ranks them, checks the best in 3D, and opens o
     throw error;
   }
   console.log(`generator finished after ${((Date.now() - started) / 1000).toFixed(0)} s`);
+  await expect(page.getByTestId("generate-progress")).toContainText("woofer in front and one facing back");
   await expect(page.getByTestId("generate-verified")).toContainText("3D check of the top cabinet");
   const rows = page.getByTestId("generate-table").locator("tbody tr");
   expect(await rows.count()).toBeGreaterThan(5);

@@ -32,9 +32,9 @@ Score each track **0–100**. Use the README §12 bullet lists for that track as
 | F | FIR; linear-phase; export; C7; play FIR | 100 | As built |
 | G | C5, C6, C10 | 100 | As built |
 | H | Audible limits; room in listen mode | 75 | Room estimate on page; listen/limit polish partial |
-| I | Generator; CTA/Olive target; optimizer breadth; FDTD finalists | 78 | Generator + preference score exist; deeper generator / partitions / in-room optimizer scoring remain |
+| I | Generator; CTA/Olive target; optimizer breadth; FDTD finalists | 81 | Front+back woofer families proposed (shared chamber, judged in a room). Still open: where-the-money-matters, optimizer partitions, broader generator |
 
-**Current L3 mean:** (0+85+88+82+95+100+100+75+78) / 9 ≈ **78%**  
+**Current L3 mean:** (0+85+88+82+95+100+100+75+81) / 9 ≈ **78%**
 **Current overall:** 5+15+25+39+0 = **84%**
 
 ## Progress bar (copy into every lead handoff)
