@@ -1,49 +1,69 @@
 # New chat — handoff package
 
-Paste one of the blocks below into a **new** agent chat. The session has no memory of older chats; everything it needs is in the repository.
+Paste one of the blocks below into an agent chat. Each session starts with no memory; the repo (`COMS.md`, `STATUS.md`, this file) is the link between chats.
 
-## Cursor cloud (lead)
+## First session (repo not attached yet)
 
-```
+**Cursor cloud or Claude (lead):**
+
+```text
 Work on my GitHub repository dookieblaster-ops/seatlock-listening-lab. Attach it, then Check COMS.md.
 ```
 
-After the first turn, **Go** continues the newest handoff without re-asking.
+## Continue development (repo already attached)
 
-## Claude (lead)
+Use this when the same chat should keep going, or when you opened a **new** chat but already attached the repo. It is stricter than a bare **Go** — the agent re-reads the handoff, checks, queue, and progress bar.
 
+```text
+Continue Seatlock Listening Lab development.
+
+Follow COMS.md standing rules for “Check COMS.md”:
+1. Fetch all remote branches and pull main.
+2. Read README §1–4 and §12, STATUS.md, and the newest handoff at the top of COMS.md (including the progress bar).
+3. If checks are stale or you changed physics/UI, run tools/cloud-check.sh (same steps as ./check.sh).
+
+Work the first open queue item in that handoff. Do not ask whether to continue an unfinished item.
+
+Before you stop: make STATUS.md true; update track scores and the progress bar per docs/progress-rubric.md; post a new lead handoff at the top of COMS.md with the bar; commit and push main.
+
+Reply to me in plain language with the progress bar and what I can do now that I could not before.
 ```
-Work on my GitHub repository dookieblaster-ops/seatlock-listening-lab. Attach it, then Check COMS.md.
+
+**Short continue (same chat, checks already green, tiny follow-up):**
+
+```text
+Go — continue the COMS queue; refresh the progress bar in the handoff if the queue or Level 3 track scores moved.
 ```
 
-Same as Cursor. Lead sessions push to `main` (README 1.4).
+## Helper session
 
-## What the new session must read first
+Only when the lead posted an assignment addressed to you in `COMS.md`:
 
-1. `README.md` — specification (sections 1–4 and 12 always; then the part you touch)
-2. `STATUS.md` — what exists, decisions, next steps summary
-3. `COMS.md` — newest handoff at the top of the active thread (start here)
-4. `docs/wiki/Home.md` — living software map (read articles for parts you change)
+```text
+Work on my GitHub repository dookieblaster-ops/seatlock-listening-lab. Attach it, then Check COMS.md — helper role.
+```
 
-`AGENTS.md` loads those three for Claude Code automatically.
+Helpers do not update the overall progress bar unless the lead asks; they hand off on their branch.
 
-## Current queue (2026-11-29)
+## What the session reads first
 
-After **Check COMS.md** / **Go**, the newest handoff says to continue from the first open item:
+1. `README.md` — specification (§1–4 and §12 always; then the part you touch)
+2. `STATUS.md` — what exists, decisions, pitfalls
+3. `COMS.md` — newest handoff (queue + **progress bar**)
+4. `docs/progress-rubric.md` — how to score and format the bar
+5. `docs/wiki/Home.md` — software map (articles for parts you change)
 
-1. Optional high-ka lit-gap only if it blocks; Criton leftovers only if a source appears
-2. Optional: second backup remote URL / protect `main` (GitHub Pro on this private repo — skip is fine)
-3. Deeper generator / PR Map/Cap/Rap in FDTD (leave labeled) / other Level 3 remainder
-
-Already in on `main`: L3 optimizer driver choice / build-stock (≥9 mm sheet; foam skipped; combo-capped #57) / free proportions / internal elements (sealed cross-brace + sourced fill; partitions deferred); C6; C5; C10; duct-mounted drivers; passive radiators; loft; waveguide loops; FIR; 3D wave views; Dayton exciters; chamber `fill`; printed PLA η = 0.075; soft TPU loss still Irvine 0.10; preference score; BEM CHK-BEM-1…10; Criton / C-Note; living wiki.
+`AGENTS.md` loads the README, STATUS, COMS, and wiki home for Claude Code automatically.
 
 ## What “done” looks like for a lead turn
 
-- Work the first open queue item in the newest COMS handoff
-- Keep `STATUS.md` true
-- Post a new handoff at the top of `COMS.md`
-- Commit and push `main`
-- Reply to the owner in two or three plain sentences (what works, what is next)
-- After that item (or when the chat is long): decide continue vs wrap (README 1.4 / COMS standing rules). If wrap is better, say so and stop; the owner pastes this file into a new chat.
+- First open item in the newest COMS handoff worked or clearly blocked with a `COMS` question
+- `STATUS.md` true for anything you touched
+- **Progress block** in the new handoff (see `docs/progress-rubric.md`)
+- New handoff at the top of `COMS.md`; commit and push `main`
+- Owner reply: two or three plain sentences plus the progress bar
+- After that item (or when the chat is long): continue vs wrap per README §1.4; if wrap, point the owner at the **First session** or **Continue development** paste above
 
-Older COMS threads live in `docs/coms-archive.md`.
+The live queue is only in the newest `COMS.md` handoff — not duplicated here.
+
+Older COMS threads: `docs/coms-archive.md`.
