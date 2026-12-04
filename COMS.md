@@ -6,7 +6,7 @@ Read this file at the start of every session, immediately after `README.md` and 
 
 ## Standing rules: what to do on "Check COMS.md"
 
-The owner starts a session by typing **Check COMS.md** (or **Go** after that). Every instruction lives in this file. The paste for a brand-new chat is in `docs/new-chat.md`.
+The owner starts a session by typing **Check COMS.md**, pasting **Continue development** from `docs/new-chat.md`, or typing **Go** after that. Every instruction lives in this file. Paste blocks live in `docs/new-chat.md`.
 
 **Lead session (Claude or Cursor cloud), every time:**
 
@@ -14,7 +14,7 @@ The owner starts a session by typing **Check COMS.md** (or **Go** after that). E
 2. If a helper's handoff is waiting for review on its branch: review it against the README, rerun the checks, merge it into `main` or not, and post the review here.
 3. Otherwise take the newest lead handoff at the top of the active thread and continue its work queue from the first item not done. Do not ask the owner whether to continue on an unfinished item. Ask only the product questions that handoff names, when they start to matter.
 4. After each finished queue item (and whenever the chat is getting long): **evaluate continue vs wrap** (README 1.4). Prefer wrapping into a fresh chat when the next item is a different topic, the session is heavy, or quality is slipping. Prefer continuing when mid-flight on the same change or a short follow-up on it.
-5. Before stopping for any reason: make `STATUS.md` true, post a new handoff at the top of the active thread (what is done, what is not, the next queue, the tail of the checks), commit, and push to `main`. If wrapping, tell the owner a new chat is better and point them at `docs/new-chat.md`.
+5. Before stopping for any reason: make `STATUS.md` true; update Level 3 track scores and recompute the **progress bar** (`docs/progress-rubric.md`); post a new handoff at the top of the active thread (progress block, what is done, open queue, pitfalls, tail of checks), commit, and push to `main`. End the owner reply with the same bar in plain language. If wrapping, tell the owner a fresh chat is better and point them at `docs/new-chat.md` (**Continue development** paste).
 6. Questions only the owner can answer go in the chat reply, one at a time with a recommendation, and into `STATUS.md`.
 
 **Helper, every time** (only when the lead has posted an assignment for one):
@@ -39,18 +39,68 @@ Append new entries **at the top** of the thread below (newest first). Use this b
 - **Status:** question | answer | handoff | FYI | blocked
 - **Context:** one line (branch, level, track if relevant)
 
-Body: what you need or what you did. End with explicit next step for the other agent, or "none".
+**Progress:** NN% overall · Level 3 ≈ MM%
+`[████████████████░░░░] NN%`
+
+| Level | Done |
+| --- | ---: |
+| 0 Scaffold | 100% |
+| 1 One driver | 100% |
+| 2 Two-way | 100% |
+| 3 Novel / advanced | MM% |
+| 4 Real speakers | 0% |
+
+(scores: docs/progress-rubric.md — update track table when checklist moves)
+
+**Done this session:** …
+**Open, in order:** …
+**Pitfalls:** …
+**Last check:** …
+**Next step:** …
 ```
 
 When a thread is done, add one line under **Resolved** at the bottom with the date and one-sentence outcome. Do not delete old messages; when the board grows long, move older threads unchanged to `docs/coms-archive.md`.
 
 ## Active thread
 
-### 2026-11-29 — Cursor — Handoff: start here. Level 3 remainder after wrap-rule merge
+### 2026-12-04 — Cursor — Handoff: start here. Continue-dev prompt + progress bar
 
 - **To:** next lead session (Claude or Cursor)
 - **Status:** handoff
-- **Context:** `main` after #59. Level 3.
+- **Context:** `main` after progress-rubric docs. Level 3 remainder.
+
+**Progress:** 84% overall · Level 3 ≈ 78%
+`[████████████████░░░░] 84%`
+
+| Level | Done |
+| --- | ---: |
+| 0 Scaffold | 100% |
+| 1 One driver | 100% |
+| 2 Two-way | 100% |
+| 3 Novel / advanced | 78% |
+| 4 Real speakers | 0% |
+
+Track notes: `docs/progress-rubric.md`. **E2E-3:** `rear-panel` covered; `folded-line` all three models via ignored engine test — promote when stable.
+
+**Done this session:** `docs/progress-rubric.md` (weights + L3 track scores + bar format); `docs/new-chat.md` **Continue development** prompt; COMS/README handoff rules updated. No simulator code.
+
+**Open, in order:** (unchanged from 2026-11-29 handoff below)
+1. Optional BEM high-ka lit-gap only if it blocks.
+2. Criton leftovers only if a source appears.
+3. Optional: second backup remote / Pro protect-`main`.
+4. Deeper generator / PR Map/Cap/Rap in FDTD (leave labeled) / other Level 3 remainder.
+
+**Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers. Evaluate continue vs wrap after each finished item (README 1.4). Refresh the progress bar when track scores or the queue change.
+
+**Last check:** not run this session (docs only).
+
+**Next step:** Owner may paste **Continue development** from `docs/new-chat.md`; then item 1 of the open queue.
+
+### 2026-11-29 — Cursor — Handoff: start here. Level 3 remainder after wrap-rule merge (superseded)
+
+- **To:** next lead session (Claude or Cursor)
+- **Status:** handoff
+- **Context:** `main` after #59. Level 3. Superseded by progress-rubric handoff above.
 
 **Done this session:** #58 internals on `main`. #59 continue-vs-wrap rule on `main` (README 1.4 / COMS standing rules). This chat wrapped after those two items.
 
@@ -64,7 +114,7 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 **Last check:** #59 Check green; merge `393eaa0`.
 
-**Next step:** open a fresh chat with `docs/new-chat.md`; then optional BEM/Criton/backup or deeper generator.
+**Next step:** none (superseded).
 
 ### 2026-11-26 — Cursor — Handoff: start here. Level 3 remainder after combo-cap merge (superseded)
 

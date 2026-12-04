@@ -54,7 +54,7 @@ A simulator is worth using only if its numbers can be trusted. These rules exist
 
 ### 1.4 Sessions, handoffs, and helpers
 
-Each chat is a separate session with no memory of the others. Sessions pass work to each other through `COMS.md`, not through chat the owner may not see. The owner starts a session by opening a new chat and sending: `Work on my GitHub repository dookieblaster-ops/seatlock-listening-lab. Attach it, then Check COMS.md.` The same paste lives in `docs/new-chat.md`. No project is needed: the session attaches the repository itself. A chat that already has it needs only **Check COMS.md** (then **Go** to continue the queue).
+Each chat is a separate session with no memory of the others. Sessions pass work to each other through `COMS.md`, not through chat the owner may not see. The owner starts a session by opening a new chat and sending: `Work on my GitHub repository dookieblaster-ops/seatlock-listening-lab. Attach it, then Check COMS.md.` The same paste lives in `docs/new-chat.md`. No project is needed: the session attaches the repository itself. A chat that already has the repo may paste **Continue development** from `docs/new-chat.md`, type **Check COMS.md**, or type **Go** for a short follow-up. Every lead handoff in `COMS.md` carries an overall **progress bar** and Level 3 track scores; agents recompute them with `docs/progress-rubric.md` and repeat the bar to the owner in plain language.
 
 | Role | Who | Job |
 | --- | --- | --- |
@@ -71,7 +71,7 @@ Only one lead session works on `main` at a time. When a task needs a stronger mo
 | Context is still light and the next step is the natural next edit of the same change | The chat is long: many rounds, large diffs already landed, repeated rereads of the same docs, or quality is slipping (missed pitfalls, weak checks, redoing work) |
 | Reviewing or merging a helper branch you already pulled into this session | About to start a large new item after shipping the previous one, or the owner asks to wrap |
 
-When wrapping: make `STATUS.md` and the newest `COMS.md` handoff true, commit, push, then tell the owner in plain language that a fresh chat is better and they can paste from `docs/new-chat.md`. Do not ask whether to keep going on the same unfinished queue item (section 1.4 lead duty); do recommend wrap when a new session would do better work.
+When wrapping: make `STATUS.md` and the newest `COMS.md` handoff true (including the progress bar), commit, push, then tell the owner in plain language that a fresh chat is better and they can paste **Continue development** from `docs/new-chat.md`. Do not ask whether to keep going on the same unfinished queue item (section 1.4 lead duty); do recommend wrap when a new session would do better work.
 
 Message format, thread rules, and the live board are in `COMS.md`. Older threads move to `docs/coms-archive.md`. Product decisions for the owner still belong in `STATUS.md` (section 1.1), not in `COMS.md`.
 

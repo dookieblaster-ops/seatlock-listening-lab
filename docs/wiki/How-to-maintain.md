@@ -32,7 +32,7 @@ Maintaining this wiki is an **agent responsibility** (README section 1.3 and the
 
 ## What not to put here
 
-- Session handoffs → `COMS.md`
+- Session handoffs → `COMS.md` (progress bar per `docs/progress-rubric.md`)
 - Decision history → `STATUS.md`
 - Long derivations and CHK tables → `README.md` §5 / §13
 - Owner backup clicks → `docs/backups.md`
