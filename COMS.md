@@ -92,9 +92,9 @@ Track notes: `docs/progress-rubric.md` (track I 86). **E2E-3:** `rear-panel` cov
 
 **Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers. Opposed-woofer depth and width growth applies only to the front-and-back families. Evaluate continue vs wrap after each finished item (README 1.4). Refresh the progress bar when track scores or the queue change.
 
-**Last check:** `cargo test -p seatlock-sim --release --test compare where_the_money_matters` passed; clippy `-D warnings` on sim/wasm; `npm run typecheck` ok. Full `tools/cloud-check.sh` pending this turn / PR Check.
+**Last check:** `tools/cloud-check.sh` green on this machine (stable 1.100.1). Engine 341 passed, 0 failed. Browser e2e including `money-matters` passed. "All checks passed".
 
-**Next step:** Merge this PR when Check is green. Then open a fresh chat and paste **Continue development** from `docs/new-chat.md` for item 4 (broader generator, undo/redo, or listen polish) — not the lit-gap.
+**Next step:** Merge PR #61 when Actions Check is green (local cloud-check already green). Then open a fresh chat and paste **Continue development** from `docs/new-chat.md` for item 4 (broader generator, undo/redo, or listen polish) — not the lit-gap.
 
 ### 2026-12-04 — Cursor — Handoff: start here. Front-and-back woofers on main (superseded)
 
@@ -952,6 +952,7 @@ Track notes: `docs/progress-rubric.md`. **E2E-3:** `rear-panel` covered; `folded
 
 ## Resolved
 
+- 2026-12-05: Where-the-money-matters view on branch `cursor/where-money-matters-a7c0` (PR #61); local cloud-check green (engine 341, browser 47).
 - 2026-11-29: PR #59 continue-vs-wrap rule merged to `main` (Check green; README 1.4 / COMS standing rules / `docs/new-chat.md`).
 - 2026-11-29: PR #58 Level 3 optimizer internals reviewed and merged to `main` (Check green; sealed cross-brace + sourced fill; partitions deferred; ≤8 combos).
 - 2026-11-26: PR #57 combo-cap merged to `main` (Check green); PR #56 closed superseded.
