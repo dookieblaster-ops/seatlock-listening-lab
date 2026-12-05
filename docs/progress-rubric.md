@@ -32,25 +32,25 @@ Score each track **0–100**. Use the README §12 bullet lists for that track as
 | F | FIR; linear-phase; export; C7; play FIR | 100 | As built |
 | G | C5, C6, C10 | 100 | As built |
 | H | Audible limits; room in listen mode | 75 | Room estimate on page; listen/limit polish partial |
-| I | Generator; CTA/Olive target; optimizer breadth; FDTD finalists | 81 | Front+back woofer families proposed (shared chamber, judged in a room). Still open: where-the-money-matters, optimizer partitions, broader generator |
+| I | Generator; CTA/Olive target; optimizer breadth; FDTD finalists | 86 | Where-the-money-matters view ships (`compare.money`). Front+back woofer families on `main`. Still open: optimizer partitions, broader generator |
 
-**Current L3 mean:** (0+85+88+82+95+100+100+75+81) / 9 ≈ **78%**
-**Current overall:** 5+15+25+39+0 = **84%**
+**Current L3 mean:** (0+85+88+82+95+100+100+75+86) / 9 ≈ **79%**
+**Current overall:** 5+15+25+39.5+0 ≈ **85%**
 
 ## Progress bar (copy into every lead handoff)
 
 Use a **20-character** bar. Filled `█`, empty `░`. Count of filled chars = `round(overall% / 5)` (clamp 0–20).
 
 ```markdown
-**Progress:** 84% overall · Level 3 ≈ 78%
-`[████████████████░░░░] 84%`
+**Progress:** 85% overall · Level 3 ≈ 79%
+`[█████████████████░░░] 85%`
 
 | Level | Done |
 | --- | ---: |
 | 0 Scaffold | 100% |
 | 1 One driver | 100% |
 | 2 Two-way | 100% |
-| 3 Novel / advanced | 78% |
+| 3 Novel / advanced | 79% |
 | 4 Real speakers | 0% |
 
 **E2E-3:** `rear-panel` covered (browser + engine); `folded-line` all three models via ignored `cargo test` — promote into default check when stable.
@@ -62,7 +62,7 @@ Recompute the bar when track scores or queue items change. If only documentation
 
 In the chat reply (plain language), repeat the bar and one sentence, for example:
 
-> About **84%** of the full lab spec is in place — Levels 0–2 are done; Level 3 is roughly **four-fifths** there; Level 4 (matching real built speakers) has not started.
+> About **85%** of the full lab spec is in place — Levels 0–2 are done; Level 3 is roughly **four-fifths** there; Level 4 (matching real built speakers) has not started.
 
 ## See also
 

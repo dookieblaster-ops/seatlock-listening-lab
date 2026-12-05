@@ -6,7 +6,7 @@
 | **Summary** | React + Vite page: edit designs, show graphs and 3D, drive workers, listen, print. |
 | **Code** | `web/src/` |
 | **Spec** | README §3, §14 |
-| **Updated** | 2026-11-25 |
+| **Updated** | 2026-12-05 |
 | **Status** | living |
 
 ## Overview
@@ -32,7 +32,7 @@ The interface never computes physics. It edits a design document, calls engine w
 | `ImportedCabinet.tsx` / `importMesh.ts` | 3MF/STL import and hole marking |
 | `Graph.tsx` | Response plots |
 | `PassiveEditor.tsx` | Passive R/L/C netlist UI |
-| `CostPanel.tsx` / `CostQuality.tsx` / `Generate.tsx` | Cost, optimize, generate |
+| `CostPanel.tsx` / `CostQuality.tsx` / `Generate.tsx` | Cost, cheap-vs-reference, build methods, where-the-money-matters (`compare.money`), optimize, generate |
 | `ShapeInside.tsx` | Inside-shaping UX |
 | `useListen.ts` | AudioWorklet listen mode |
 | `printSolid.ts` / `openscad.ts` | Print and OpenSCAD export |

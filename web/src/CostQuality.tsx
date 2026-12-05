@@ -20,6 +20,21 @@ export type Score = {
 type Variant = { label: string; score: Score; design: unknown; notes: string[] };
 type MethodRow = Variant | { label: string; error: string };
 type Reference = { cheap: Variant; reference: Variant | null; reference_error: string | null };
+type MoneySwap = {
+  part: string;
+  from_id: string;
+  to_id: string;
+  direction: string;
+  label: string;
+  delta_cost_usd: number;
+  delta_preference: number;
+  delta_shortfall: number;
+  score_per_dollar?: number | null;
+  score: Score;
+  design: unknown;
+  notes: string[];
+};
+type MoneyMatters = { baseline: Variant; swaps: MoneySwap[] };
 type Combo = { index: number; label: string };
 type Candidate = { combo: number; summary: string; score: Score; design: unknown };
 type ComboResult = {
@@ -127,6 +142,7 @@ export function CostQuality({
   const [note, setNote] = useState("");
   const [reference, setReference] = useState<Reference | null>(null);
   const [methods, setMethods] = useState<MethodRow[] | null>(null);
+  const [moneyMatters, setMoneyMatters] = useState<MoneyMatters | null>(null);
   const [results, setResults] = useState<ComboResult[]>([]);
   const [progress, setProgress] = useState<Record<number, string>>({});
   const [verified, setVerified] = useState("");
@@ -207,6 +223,36 @@ export function CostQuality({
           }}
         >
           Compare build methods
+        </button>
+        <button
+          type="button"
+          disabled={!text}
+          data-testid="money-matters-run"
+          title="For each driver, the amplifier, the DSP, and the cabinet material, tries the next cheaper and dearer catalog option and ranks the swaps by preference gained per dollar."
+          onClick={() => {
+            if (!text) {
+              return;
+            }
+            setNote("Trying the next cheaper and dearer catalog parts…");
+            setMoneyMatters(null);
+            runJob("compare.money", { text }, () => {}, workers.current)
+              .then((json) => {
+                const value = JSON.parse(json) as MoneyMatters & { error?: string };
+                if (value.error) {
+                  setNote(`Where the money matters failed: ${value.error}`);
+                  return;
+                }
+                setMoneyMatters(value);
+                setNote(
+                  value.swaps.length === 0
+                    ? "No priced catalog neighbors for this design's parts."
+                    : `Ranked ${value.swaps.length} single-part swap${value.swaps.length === 1 ? "" : "s"} by preference gained per dollar.`,
+                );
+              })
+              .catch((error: Error) => setNote(`Where the money matters failed: ${error.message}`));
+          }}
+        >
+          Where the money matters
         </button>
         <button
           type="button"
@@ -393,6 +439,100 @@ export function CostQuality({
         </table>
       )}
       {methods ? <p>Wall vibration is not simulated, so stiff and floppy materials score alike.</p> : null}
+
+      {moneyMatters && (
+        <>
+          <table data-testid="money-matters-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th title="Change in system cost for this single-part swap.">Cost change</th>
+                <th title="Change in Olive preference rating (higher is better).">Preference change</th>
+                <th title="Preference gained per dollar of cost change. Higher means more sound quality per dollar moved.">
+                  Pref / $
+                </th>
+                <th title="Olive preference rating from CTA-2034 curves.">Preference</th>
+                <th title="Cost of the whole system, from catalog prices.">Cost</th>
+                <th title="Against the quality target: preference shortfall plus clean-level shortfall.">
+                  Target
+                </th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>{moneyMatters.baseline.label}</th>
+                <td>—</td>
+                <td>—</td>
+                <td>—</td>
+                <td>
+                  {moneyMatters.baseline.score.preference != null &&
+                  Number.isFinite(moneyMatters.baseline.score.preference)
+                    ? moneyMatters.baseline.score.preference.toFixed(2)
+                    : "—"}
+                </td>
+                <td>{money(moneyMatters.baseline.score)}</td>
+                <td>
+                  {moneyMatters.baseline.score.meets_target
+                    ? "Meets the target"
+                    : `Short by ${moneyMatters.baseline.score.shortfall.toFixed(2)}`}
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpen(moneyMatters.baseline.design, moneyMatters.baseline.label)
+                    }
+                  >
+                    Open
+                  </button>
+                </td>
+              </tr>
+              {moneyMatters.swaps.map((swap) => (
+                <tr key={`${swap.part}-${swap.to_id}-${swap.direction}`} title={swap.notes.join(" ")}>
+                  <th>{swap.label}</th>
+                  <td>
+                    {swap.delta_cost_usd >= 0 ? "+" : ""}
+                    {swap.delta_cost_usd.toFixed(2)}
+                  </td>
+                  <td>
+                    {swap.delta_preference >= 0 ? "+" : ""}
+                    {swap.delta_preference.toFixed(2)}
+                  </td>
+                  <td>
+                    {swap.score_per_dollar != null && Number.isFinite(swap.score_per_dollar)
+                      ? swap.score_per_dollar.toFixed(3)
+                      : "—"}
+                  </td>
+                  <td>
+                    {swap.score.preference != null && Number.isFinite(swap.score.preference)
+                      ? swap.score.preference.toFixed(2)
+                      : "—"}
+                  </td>
+                  <td>{money(swap.score)}</td>
+                  <td>
+                    {swap.score.meets_target
+                      ? "Meets the target"
+                      : `Short by ${swap.score.shortfall.toFixed(2)}`}
+                  </td>
+                  <td>
+                    <button type="button" onClick={() => onOpen(swap.design, swap.label)}>
+                      Open
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {moneyMatters.swaps.length === 0 ? (
+            <p>No priced next-up or next-down catalog options for this design&apos;s parts.</p>
+          ) : (
+            <p>
+              Each row changes only one part. Sorted by preference gained per dollar (highest first).
+            </p>
+          )}
+        </>
+      )}
 
       {Object.keys(progress).length > 0 && (
         <ul data-testid="optimizer-progress">

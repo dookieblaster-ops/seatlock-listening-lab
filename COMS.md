@@ -63,7 +63,40 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Active thread
 
-### 2026-12-04 — Cursor — Handoff: start here. Front-and-back woofers on main
+### 2026-12-05 — Cursor — Handoff: start here. Where-the-money-matters
+
+- **To:** next lead session (Claude or Cursor)
+- **Status:** handoff
+- **Context:** branch `cursor/where-money-matters-a7c0` (PR onto `main`). Level 3, track I.
+
+**Progress:** 85% overall · Level 3 ≈ 79%
+`[█████████████████░░░] 85%`
+
+| Level | Done |
+| --- | ---: |
+| 0 Scaffold | 100% |
+| 1 One driver | 100% |
+| 2 Two-way | 100% |
+| 3 Novel / advanced | 79% |
+| 4 Real speakers | 0% |
+
+Track notes: `docs/progress-rubric.md` (track I 86). **E2E-3:** `rear-panel` covered; `folded-line` quick and detailed models in the default suite; full 3D half is an ignored test, run on request.
+
+**Done this session:** Where-the-money-matters view (README 9.2): `compare.money` tries the next cheaper and dearer priced catalog neighbor for each cone driver, the amplifier, the DSP, and the cabinet material (print / sheet / tube), scores each single-part swap after correction, and ranks by preference gained per dollar. Page button on Cost and quality. Same-price ties skipped; never `test-*`.
+
+**Open, in order:**
+1. Optional BEM high-ka lit-gap only if it blocks (it does not today).
+2. Criton leftovers only if a typed source appears (do not read the drawing).
+3. Optional: second backup remote / Pro protect-`main`.
+4. Deeper Level 3 remainder: broader generator families; track A undo/redo; listen/limit polish (track H). PR Map/Cap/Rap in FDTD stays labeled. Optimizer partitions stay out until rebuild can reshape chambers.
+
+**Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers. Opposed-woofer depth and width growth applies only to the front-and-back families. Evaluate continue vs wrap after each finished item (README 1.4). Refresh the progress bar when track scores or the queue change.
+
+**Last check:** `cargo test -p seatlock-sim --release --test compare where_the_money_matters` passed; clippy `-D warnings` on sim/wasm; `npm run typecheck` ok. Full `tools/cloud-check.sh` pending this turn / PR Check.
+
+**Next step:** Merge this PR when Check is green. Then open a fresh chat and paste **Continue development** from `docs/new-chat.md` for item 4 (broader generator, undo/redo, or listen polish) — not the lit-gap.
+
+### 2026-12-04 — Cursor — Handoff: start here. Front-and-back woofers on main (superseded)
 
 - **To:** next lead session (Claude or Cursor)
 - **Status:** handoff

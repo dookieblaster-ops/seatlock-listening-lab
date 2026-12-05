@@ -201,6 +201,9 @@ fn compare_call(method: &str, request: &str) -> String {
                 .collect();
             Ok(serde_json::Value::Array(rows))
         }
+        "compare.money" => {
+            serde_json::to_value(compare::where_the_money_matters(&design, &registry))
+        }
         "optimize.combos" => serde_json::to_value(optimize::combos(&design)),
         "generate.families" => serde_json::to_value(seatlock_sim::generate::families()),
         "generate.family" => {
@@ -465,8 +468,10 @@ fn dispatch(method: &str, request: &str) -> String {
         }
         "simulate.full3d" => full_3d(request),
         "simulate.wavefield" => wave_field(request),
-        "compare.reference" | "compare.methods" | "optimize.combos" | "optimize.combo"
-        | "shape.inside" | "generate.families" | "generate.family" => compare_call(method, request),
+        "compare.reference" | "compare.methods" | "compare.money" | "optimize.combos"
+        | "optimize.combo" | "shape.inside" | "generate.families" | "generate.family" => {
+            compare_call(method, request)
+        }
         other => serde_json::to_string(&ErrorReply {
             error: format!("Unknown method: {other}"),
         })

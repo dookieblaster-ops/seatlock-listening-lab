@@ -697,3 +697,470 @@ pub fn cheap_against_reference(design: &DesignFile, registry: &Registry) -> Chea
         },
     }
 }
+
+/// One catalog swap for the where-the-money-matters view (README section 9.2).
+#[derive(Debug, Clone, Serialize)]
+pub struct MoneySwap {
+    /// Which part slot this swap changes: driver, amplifier, DSP, or cabinet material.
+    pub part: String,
+    pub from_id: String,
+    pub to_id: String,
+    /// `"up"` = next higher catalog price; `"down"` = next lower.
+    pub direction: String,
+    pub label: String,
+    pub delta_cost_usd: f64,
+    pub delta_preference: f64,
+    pub delta_shortfall: f64,
+    /// Preference change per dollar of cost change. Positive means better preference for each
+    /// dollar spent (or for each dollar saved when both move down). None when cost is unchanged.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub score_per_dollar: Option<f64>,
+    pub score: Score,
+    pub design: DesignFile,
+    pub notes: Vec<String>,
+}
+
+/// Baseline design plus single-part catalog swaps, ranked by preference gained per dollar.
+#[derive(Debug, Clone, Serialize)]
+pub struct WhereTheMoneyMatters {
+    pub baseline: Variant,
+    pub swaps: Vec<MoneySwap>,
+}
+
+fn strip_correction_blocks(design: &mut DesignFile) {
+    for chain in design.dsp.per_radiator.iter_mut() {
+        chain
+            .blocks
+            .retain(|block| block.fields.get("correction") != Some(&Value::Bool(true)));
+    }
+}
+
+type PricedOption = (f64, String, String);
+type Neighbor = (String, String);
+
+/// Catalog options ordered by price. Returns (cheaper neighbor, dearer neighbor) for `current_id`
+/// at the next distinct price (ties at the same amount are skipped). When the current id is
+/// missing or has no price, only the cheapest priced option is offered up.
+fn price_neighbors(
+    current_id: &str,
+    mut options: Vec<PricedOption>,
+) -> (Option<Neighbor>, Option<Neighbor>) {
+    options.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    options.dedup_by(|a, b| a.1 == b.1);
+    let index = options.iter().position(|(_, id, _)| id == current_id);
+    match index {
+        Some(i) => {
+            let current_price = options[i].0;
+            let down = (0..i)
+                .rev()
+                .find(|&j| (options[j].0 - current_price).abs() >= 0.005)
+                .map(|j| (options[j].1.clone(), options[j].2.clone()));
+            let up = ((i + 1)..options.len())
+                .find(|&j| (options[j].0 - current_price).abs() >= 0.005)
+                .map(|j| (options[j].1.clone(), options[j].2.clone()));
+            (down, up)
+        }
+        None => {
+            let up = options
+                .first()
+                .filter(|(_, id, _)| id != current_id)
+                .map(|row| (row.1.clone(), row.2.clone()));
+            (None, up)
+        }
+    }
+}
+
+fn driver_price_options(kind: &str) -> Vec<PricedOption> {
+    catalog::all("catalog/drivers/")
+        .into_iter()
+        .filter_map(|record| {
+            let text = |key: &str| record.get(key).and_then(Value::as_str);
+            if text("status") != Some("sourced") {
+                return None;
+            }
+            let id = text("id")?;
+            if id.starts_with("test-") {
+                return None;
+            }
+            if text("kind") != Some(kind) {
+                return None;
+            }
+            let price = record.pointer("/price/amount").and_then(Value::as_f64)?;
+            let name = format!(
+                "{} {}",
+                text("maker").unwrap_or(""),
+                text("model").unwrap_or(id)
+            )
+            .trim()
+            .to_string();
+            Some((price, id.to_string(), name))
+        })
+        .collect()
+}
+
+fn amplifier_price_options() -> Vec<PricedOption> {
+    catalog::all("catalog/electronics/")
+        .into_iter()
+        .filter_map(|record| {
+            let text = |key: &str| record.get(key).and_then(Value::as_str);
+            if text("kind") != Some("amplifier") {
+                return None;
+            }
+            let id = text("id")?;
+            if id.starts_with("test-") {
+                return None;
+            }
+            let price = record.pointer("/price/amount").and_then(Value::as_f64)?;
+            let name = format!(
+                "{} {}",
+                text("maker").unwrap_or(""),
+                text("model").or_else(|| text("name")).unwrap_or(id)
+            )
+            .trim()
+            .to_string();
+            Some((price, id.to_string(), name))
+        })
+        .collect()
+}
+
+fn dsp_price_options() -> Vec<PricedOption> {
+    catalog::all("catalog/electronics/")
+        .into_iter()
+        .filter_map(|record| {
+            let text = |key: &str| record.get(key).and_then(Value::as_str);
+            if text("kind") != Some("dsp") {
+                return None;
+            }
+            let id = text("id")?;
+            let price = record.pointer("/price/amount").and_then(Value::as_f64)?;
+            let name = format!(
+                "{} {}",
+                text("maker").unwrap_or(""),
+                text("model").or_else(|| text("name")).unwrap_or(id)
+            )
+            .trim()
+            .to_string();
+            Some((price, id.to_string(), name))
+        })
+        .collect()
+}
+
+fn print_material_price_options() -> Vec<PricedOption> {
+    let Some(text) = catalog::embedded_file("catalog/materials.json") else {
+        return Vec::new();
+    };
+    let Ok(Value::Object(map)) = serde_json::from_str::<Value>(text) else {
+        return Vec::new();
+    };
+    map.into_iter()
+        .filter_map(|(id, record)| {
+            let price = record.get("price_per_kg").and_then(Value::as_f64)?;
+            let name = record
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or(&id)
+                .to_string();
+            Some((price, id, name))
+        })
+        .collect()
+}
+
+fn stock_price_options(kind: &str) -> Vec<PricedOption> {
+    catalog::all("catalog/stock/")
+        .into_iter()
+        .filter_map(|record| {
+            let text = |key: &str| record.get(key).and_then(Value::as_str);
+            if text("kind") != Some(kind) {
+                return None;
+            }
+            let id = text("id")?;
+            let price = record.pointer("/price/amount").and_then(Value::as_f64)?;
+            let name = text("name")
+                .or_else(|| text("model"))
+                .unwrap_or(id)
+                .to_string();
+            Some((price, id.to_string(), name))
+        })
+        .collect()
+}
+
+struct PendingSwap {
+    part: String,
+    from_id: String,
+    direction: String,
+    to_id: String,
+    to_name: String,
+    design: DesignFile,
+    notes: Vec<String>,
+}
+
+fn push_swap(
+    swaps: &mut Vec<MoneySwap>,
+    pending: PendingSwap,
+    baseline: &Score,
+    registry: &Registry,
+) {
+    let (score, corrected) = score(&pending.design, registry);
+    if !score.problems.is_empty() {
+        return;
+    }
+    let delta_cost = score.cost_usd - baseline.cost_usd;
+    let baseline_pref = baseline.preference.unwrap_or(0.0);
+    let next_pref = score.preference.unwrap_or(0.0);
+    let delta_preference = next_pref - baseline_pref;
+    let delta_shortfall = score.shortfall - baseline.shortfall;
+    let score_per_dollar = if delta_cost.abs() >= 0.01 {
+        Some(delta_preference / delta_cost)
+    } else {
+        None
+    };
+    let verb = if pending.direction == "up" {
+        "dearer"
+    } else {
+        "cheaper"
+    };
+    swaps.push(MoneySwap {
+        part: pending.part.clone(),
+        from_id: pending.from_id,
+        to_id: pending.to_id,
+        direction: pending.direction,
+        label: format!("{}: {verb} option → {}", pending.part, pending.to_name),
+        delta_cost_usd: delta_cost,
+        delta_preference,
+        delta_shortfall,
+        score_per_dollar,
+        score,
+        design: corrected,
+        notes: pending.notes,
+    });
+}
+
+fn offer_neighbors(
+    swaps: &mut Vec<MoneySwap>,
+    part: &str,
+    from_id: &str,
+    options: Vec<PricedOption>,
+    baseline: &Score,
+    registry: &Registry,
+    mut apply: impl FnMut(&str) -> Option<(DesignFile, Vec<String>)>,
+) {
+    let (down, up) = price_neighbors(from_id, options);
+    for (direction, neighbor) in [("down", down), ("up", up)] {
+        let Some((to_id, to_name)) = neighbor else {
+            continue;
+        };
+        let Some((design, notes)) = apply(&to_id) else {
+            continue;
+        };
+        push_swap(
+            swaps,
+            PendingSwap {
+                part: part.to_string(),
+                from_id: from_id.to_string(),
+                direction: direction.to_string(),
+                to_id,
+                to_name,
+                design,
+                notes,
+            },
+            baseline,
+            registry,
+        );
+    }
+}
+
+/// For each priced part slot, try the next cheaper and dearer catalog option (README 9.2).
+/// Swaps are scored after correction and sorted by preference gained per dollar (descending).
+pub fn where_the_money_matters(design: &DesignFile, registry: &Registry) -> WhereTheMoneyMatters {
+    let (baseline_score, baseline_design) = score(design, registry);
+    let baseline = Variant {
+        label: "This design".into(),
+        score: baseline_score.clone(),
+        design: baseline_design,
+        notes: Vec::new(),
+    };
+    let mut swaps = Vec::new();
+
+    for (index, radiator) in design.speaker.radiators.iter().enumerate() {
+        if radiator.kind != "cone" {
+            continue;
+        }
+        let Some(from_id) = radiator
+            .fields
+            .get("driver_id")
+            .and_then(Value::as_str)
+            .map(str::to_string)
+        else {
+            continue;
+        };
+        let kind = catalog::driver(&from_id)
+            .and_then(|record| {
+                record
+                    .get("kind")
+                    .and_then(Value::as_str)
+                    .map(str::to_string)
+            })
+            .unwrap_or_else(|| "woofer".into());
+        let part = format!("Driver {}", index + 1);
+        let options = driver_price_options(&kind);
+        offer_neighbors(
+            &mut swaps,
+            &part,
+            &from_id,
+            options,
+            &baseline_score,
+            registry,
+            |to_id| {
+                let mut next = design.clone();
+                strip_correction_blocks(&mut next);
+                if let Some(slot) = next.speaker.radiators.get_mut(index) {
+                    slot.fields.insert("driver_id".into(), json!(to_id));
+                }
+                Some((next, Vec::new()))
+            },
+        );
+    }
+
+    let amp_from = design
+        .electronics
+        .amplifiers
+        .first()
+        .cloned()
+        .unwrap_or_default();
+    if !amp_from.is_empty() {
+        offer_neighbors(
+            &mut swaps,
+            "Amplifier",
+            &amp_from,
+            amplifier_price_options(),
+            &baseline_score,
+            registry,
+            |to_id| {
+                let mut next = design.clone();
+                strip_correction_blocks(&mut next);
+                next.electronics.amplifiers = vec![to_id.to_string()];
+                Some((next, Vec::new()))
+            },
+        );
+    }
+
+    let dsp_from = design
+        .electronics
+        .dsp_device
+        .clone()
+        .unwrap_or_else(|| "(none)".into());
+    offer_neighbors(
+        &mut swaps,
+        "DSP",
+        &dsp_from,
+        dsp_price_options(),
+        &baseline_score,
+        registry,
+        |to_id| {
+            let mut next = design.clone();
+            strip_correction_blocks(&mut next);
+            next.electronics.dsp_device = Some(to_id.to_string());
+            Some((
+                next,
+                vec!["Adds a separate DSP device; amplifier channels stay as listed.".into()],
+            ))
+        },
+    );
+
+    let outer = &design.speaker.enclosure.outer;
+    match outer.kind.as_str() {
+        "box" | "rounded" | "chamfered" | "sloped" | "prism" | "revolved" | "loft" => {
+            let from = design.build.material.clone();
+            offer_neighbors(
+                &mut swaps,
+                "Print material",
+                &from,
+                print_material_price_options(),
+                &baseline_score,
+                registry,
+                |to_id| {
+                    let mut next = design.clone();
+                    strip_correction_blocks(&mut next);
+                    next.build.material = to_id.to_string();
+                    Some((next, Vec::new()))
+                },
+            );
+        }
+        "sheet_box" => {
+            let from = outer
+                .fields
+                .get("stock_id")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
+            offer_neighbors(
+                &mut swaps,
+                "Sheet stock",
+                &from,
+                stock_price_options("sheet"),
+                &baseline_score,
+                registry,
+                |to_id| {
+                    rebuild(
+                        design,
+                        &Body::Sheet {
+                            stock_id: to_id.to_string(),
+                        },
+                        registry,
+                    )
+                    .ok()
+                    .map(|(mut rebuilt, notes)| {
+                        strip_correction_blocks(&mut rebuilt);
+                        (rebuilt, notes)
+                    })
+                },
+            );
+        }
+        "tube" => {
+            let from = outer
+                .fields
+                .get("stock_id")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
+            let mut options = stock_price_options("pipe");
+            options.extend(stock_price_options("tube"));
+            offer_neighbors(
+                &mut swaps,
+                "Tube stock",
+                &from,
+                options,
+                &baseline_score,
+                registry,
+                |to_id| {
+                    rebuild(
+                        design,
+                        &Body::Tube {
+                            stock_id: to_id.to_string(),
+                        },
+                        registry,
+                    )
+                    .ok()
+                    .map(|(mut rebuilt, notes)| {
+                        strip_correction_blocks(&mut rebuilt);
+                        (rebuilt, notes)
+                    })
+                },
+            );
+        }
+        _ => {}
+    }
+
+    // Preference gained per dollar spent (or saved): higher first. Unscored cost ties last.
+    swaps.sort_by(|a, b| {
+        match (a.score_per_dollar, b.score_per_dollar) {
+            (Some(x), Some(y)) => y.total_cmp(&x),
+            (Some(_), None) => std::cmp::Ordering::Less,
+            (None, Some(_)) => std::cmp::Ordering::Greater,
+            (None, None) => a.label.cmp(&b.label),
+        }
+        .then_with(|| a.label.cmp(&b.label))
+    });
+
+    WhereTheMoneyMatters { baseline, swaps }
+}

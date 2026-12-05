@@ -4,7 +4,8 @@
 use seatlock_core::catalog;
 use seatlock_sim::builtin;
 use seatlock_sim::compare::{
-    build_methods, cheap_against_reference, score, score_as_is, Body, Target,
+    build_methods, cheap_against_reference, score, score_as_is, where_the_money_matters, Body,
+    Target,
 };
 use seatlock_sim::optimize::{combos, optimize_combo, OptimizeRequest};
 
@@ -506,4 +507,66 @@ fn the_optimizer_repeats_from_its_seed_and_improves_on_the_start() {
     })
     .unwrap();
     assert!(canceled.canceled && canceled.evaluations < 10);
+}
+
+#[test]
+fn where_the_money_matters_tries_priced_neighbors_and_ranks_by_preference_per_dollar() {
+    // README 9.2: next catalog option up and down per part; sorted by score gained per dollar.
+    let registry = builtin();
+    let design = example("mdf-box");
+    let report = where_the_money_matters(&design, &registry);
+    assert!(report.baseline.score.preference.is_some());
+    assert!(
+        !report.swaps.is_empty(),
+        "expected priced neighbors for mdf-box parts"
+    );
+
+    let parts: Vec<&str> = report.swaps.iter().map(|s| s.part.as_str()).collect();
+    assert!(parts.iter().any(|p| p.starts_with("Driver")), "{parts:?}");
+    assert!(parts.contains(&"Amplifier"), "{parts:?}");
+    assert!(parts.contains(&"Sheet stock"), "{parts:?}");
+    assert!(parts.contains(&"DSP"), "{parts:?}");
+
+    let amp_up = report
+        .swaps
+        .iter()
+        .find(|s| s.part == "Amplifier" && s.direction == "up")
+        .expect("dearer amplifier");
+    assert_eq!(amp_up.from_id, "dayton-kabd-4100");
+    assert_eq!(amp_up.to_id, "hypex-fa122");
+    assert!(amp_up.delta_cost_usd > 0.0, "{}", amp_up.delta_cost_usd);
+
+    let amp_down = report
+        .swaps
+        .iter()
+        .find(|s| s.part == "Amplifier" && s.direction == "down")
+        .expect("cheaper amplifier");
+    assert_eq!(amp_down.to_id, "dayton-kabd-430");
+    assert!(amp_down.delta_cost_usd < 0.0, "{}", amp_down.delta_cost_usd);
+
+    let sheet_up = report
+        .swaps
+        .iter()
+        .find(|s| s.part == "Sheet stock" && s.direction == "up")
+        .expect("dearer sheet");
+    assert_eq!(sheet_up.from_id, "ultrastock-mdf-3-4");
+    assert_eq!(sheet_up.to_id, "komatex-foam-board");
+
+    // Ranking: finite preference-per-dollar values are in descending order.
+    let ratios: Vec<f64> = report
+        .swaps
+        .iter()
+        .filter_map(|s| s.score_per_dollar)
+        .collect();
+    assert!(ratios.len() >= 2, "{ratios:?}");
+    for window in ratios.windows(2) {
+        assert!(
+            window[0] + 1e-12 >= window[1],
+            "not sorted by preference per dollar: {ratios:?}"
+        );
+    }
+
+    // Opening a swap must be a complete, loadable design that scores cleanly.
+    let (rescored, _) = score_as_is(&report.swaps[0].design, &registry);
+    assert!(rescored.problems.is_empty(), "{:?}", rescored.problems);
 }
