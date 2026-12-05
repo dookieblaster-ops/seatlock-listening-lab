@@ -63,11 +63,11 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Active thread
 
-### 2026-12-05 — Cursor — Handoff: start here. Where-the-money-matters
+### 2026-12-05 — Cursor — Handoff: start here. Where-the-money-matters on main
 
 - **To:** next lead session (Claude or Cursor)
 - **Status:** handoff
-- **Context:** branch `cursor/where-money-matters-a7c0` (PR onto `main`). Level 3, track I.
+- **Context:** `main` after #61. Level 3, track I.
 
 **Progress:** 85% overall · Level 3 ≈ 79%
 `[█████████████████░░░] 85%`
@@ -92,9 +92,9 @@ Track notes: `docs/progress-rubric.md` (track I 86). **E2E-3:** `rear-panel` cov
 
 **Pitfalls:** Do not invent damping. Do not invent lined-duct DB without Cap passivity note. Do not weaken CHK-BEM-*. Do not digitize graphs. Do not undo Q12. Soft-TPU stays Irvine rubber. Do not invent added PR mass. Hardware-specific DSP formats wait on STATUS Q2. Do not treat partial pack as full-chamber `fill`. PR Map/Cap/Rap stay labeled in FDTD. Optimizer never proposes `test-*` parts. Cap combo count — page concurrency 2; foam-board (~3 mm) is not an optimizer stock alt. Partitions stay out of the optimizer until rebuild can reshape chambers. Opposed-woofer depth and width growth applies only to the front-and-back families. Evaluate continue vs wrap after each finished item (README 1.4). Refresh the progress bar when track scores or the queue change.
 
-**Last check:** `tools/cloud-check.sh` green on this machine (stable 1.100.1). Engine 341 passed, 0 failed. Browser e2e including `money-matters` passed. "All checks passed".
+**Last check:** Actions Check green on #61 @ `0e01e97`; local `tools/cloud-check.sh` green (engine 341, browser 47, stable 1.100.1). Fast-forwarded to `main`.
 
-**Next step:** Merge PR #61 when Actions Check is green (local cloud-check already green). Then open a fresh chat and paste **Continue development** from `docs/new-chat.md` for item 4 (broader generator, undo/redo, or listen polish) — not the lit-gap.
+**Next step:** Open a fresh chat and paste **Continue development** from `docs/new-chat.md`. Next work is item 4 (broader generator, undo/redo, or listen polish) — not the lit-gap.
 
 ### 2026-12-04 — Cursor — Handoff: start here. Front-and-back woofers on main (superseded)
 
@@ -952,7 +952,7 @@ Track notes: `docs/progress-rubric.md`. **E2E-3:** `rear-panel` covered; `folded
 
 ## Resolved
 
-- 2026-12-05: Where-the-money-matters view on branch `cursor/where-money-matters-a7c0` (PR #61); local cloud-check green (engine 341, browser 47).
+- 2026-12-05: PR #61 where-the-money-matters reviewed and merged to `main` (Actions Check green; local cloud-check engine 341 / browser 47).
 - 2026-11-29: PR #59 continue-vs-wrap rule merged to `main` (Check green; README 1.4 / COMS standing rules / `docs/new-chat.md`).
 - 2026-11-29: PR #58 Level 3 optimizer internals reviewed and merged to `main` (Check green; sealed cross-brace + sourced fill; partitions deferred; ≤8 combos).
 - 2026-11-26: PR #57 combo-cap merged to `main` (Check green); PR #56 closed superseded.
