@@ -93,7 +93,7 @@ Track notes: `docs/progress-rubric.md` (unchanged; rotary is beside the tracks).
 
 **Pitfalls:** Do not claim a Leslie or a first invention. Do not invent drivers, prices, or channel counts. Turning is off by default. Hi-fi score and auto EQ apply to the turning-stopped case only. Do not add an electronic Doppler or Leslie model. Catalog KABD-4100 still holds $89.98 from 2026-11-10; the page opened 2026-12-20 listed $95.98. Existing pitfalls from the 2026-12-05 handoff still apply to the later queue.
 
-**Last check:** Baseline before code: `tools/cloud-check.sh` green (engine 341, browser 47, stable 1.100.1). After the change: targeted engine tests and `e2e/rotary.spec.ts` passed. Full cloud-check after the change is recorded below if it has finished.
+**Last check:** Baseline before code: `tools/cloud-check.sh` green (engine 341, browser 47, stable 1.100.1). After the change: `tools/cloud-check.sh` green (engine 349, browser 48, stable 1.100.1).
 
 **Next step:** When this PR is on `main`, open a fresh chat and paste **Continue development** from `docs/new-chat.md`. Next work is the older Level 3 remainder, not another rotary slice unless the owner asks.
 
