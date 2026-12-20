@@ -8,7 +8,7 @@ The goal is hi-fi sound for the least money. Anyone can build a hi-fi system fro
 
 | Sections | Read when you work on |
 | --- | --- |
-| 1 Working here, 2 Product, 3 Architecture, 4 Conventions, 12 Build plan | anything |
+| 1 Working here, 2 Product, 3 Architecture, 4 Conventions, 12 Build plan | anything. The rotary-array brief is `docs/rotary-array.md` (section 2.7). |
 | 5 Physics, 13 Checks | driver, box, waveguide, 3D solver, radiation, panel, or room code |
 | 6 Cabinet builder | geometry, the 3D view, print export |
 | 7 Crossover and DSP, 10 Listen mode | filters and real-time audio |
@@ -126,6 +126,14 @@ The lab must also show the limits of these trades: what correction cannot fix, a
 ### 2.5 A playground stays open
 
 New ideas arrive after the code exists: a new outer shape, a new internal element, a new kind of radiator. Each must be addable as a module without rewriting what is already there. Section 3.3 makes that a rule.
+
+### 2.7 Rotary array
+
+Owner request, 2026-12-20. Not built yet. The build brief for the next session is `docs/rotary-array.md`.
+
+The lab can try a solid-state rotary array: several sourced drivers on faces around a cabinet, facing outward, with one input faded from driver to driver so the loud direction turns. The drivers stay still. The setting is off by default, so ordinary speakers do not change.
+
+When the turning is on, listen mode plays the changing driver levels. The usual hi-fi graphs and score apply only with the turning stopped, and the page says so. The fidelity label says the drivers do not move, moving-source pitch shift is not modeled, and the sound depends on listening position. Cost includes every driver and enough amplifier channels to drive them. This experiment is not a Leslie speaker and is not scored as one.
 
 ### 2.6 The lab generates
 
