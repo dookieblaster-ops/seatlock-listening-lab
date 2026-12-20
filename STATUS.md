@@ -1,11 +1,12 @@
 # Status
 
-Updated: 2026-12-05 (where-the-money-matters view; prior: front-and-back woofers 2026-12-04; progress bar; continue-vs-wrap; L3 optimizer internals #58; …)
+Updated: 2026-12-20 (rotary-array brief for the next session; prior: where-the-money-matters view 2026-12-05; front-and-back woofers 2026-12-04; progress bar; continue-vs-wrap; L3 optimizer internals #58; …)
 
 Keep this file true. Update it at the end of every session (README section 1.2).
 
 ## Where things stand
 
+- **Rotary array requested, not built** (owner, 2026-12-20). The owner asked for the Nottingham solid-state rotary-speaker idea in the lab: drivers facing out around a cabinet, one input faded from driver to driver, heard in listen mode, with cost and the limits named. The brief is `docs/rotary-array.md`. README 2.7 states the product rule. The paste for the next chat is **Build the rotary array** in `docs/new-chat.md`. No rotary code is in the lab yet.
 - **Level 0 is complete.** The owner ran `bash start.sh` on the Linux Mint laptop on 2026-11-10 and reported "it runs". Assignment 2 was merged by Claude on 2026-11-10. The layout, worker, design load and save, and scripts exist. The test tone now comes from a fixed buffer inside the real-time kernel, and an offline audio check covers it.
 - **Level 1 milestone M1** is merged into `main` (Assignment 3, merged by Claude on 2026-11-10). One sealed driver can be simulated and graphed.
 - **Level 1 milestone M2** is merged into `main` (Assignment 4, merged by Claude on 2026-11-10). The cabinet can be viewed and exported for printing, and cost says the price is unknown until prices are filled in.
