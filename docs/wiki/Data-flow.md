@@ -6,7 +6,7 @@
 | **Summary** | One design document passes through simulate, correct, score, cost, listen, and export. |
 | **Code** | `seatlock-sim`, `seatlock-wasm`, `web/src/useEngine.ts`, `web/src/useListen.ts` |
 | **Spec** | README §2.1, §3.2 |
-| **Updated** | 2026-11-24 |
+| **Updated** | 2026-12-20 |
 | **Status** | living |
 
 ## Overview
@@ -51,7 +51,7 @@ simulate → impulse / coefficient package
   → one channel per radiator (up to 16)
 ```
 
-Passive boards fold into listen impulses; leftover digital radiator blocks are not played when `dsp.passive` is set.
+Passive boards fold into listen impulses; leftover digital radiator blocks are not played when `dsp.passive` is set. When `dsp.rotary` is on, the worklet walks a Blackman gain around the ring before each impulse.
 
 ### Wave views
 

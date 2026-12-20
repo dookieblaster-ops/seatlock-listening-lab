@@ -2,6 +2,7 @@
 import type { CorrectionSettings } from "./CorrectionSettings";
 import type { KindPart } from "./KindPart";
 import type { PerRadiatorDsp } from "./PerRadiatorDsp";
+import type { RotarySettings } from "./RotarySettings";
 
 export type DspSection = { sample_rate_hz: number, whole_speaker: Array<KindPart>, per_radiator: Array<PerRadiatorDsp>, correction: CorrectionSettings, 
 /**
@@ -9,4 +10,9 @@ export type DspSection = { sample_rate_hz: number, whole_speaker: Array<KindPart
  * it sets each radiator's drive voltage; digital crossover blocks on each radiator are
  * left out of the graphs (gain, delay, and polarity still apply).
  */
-passive: Record<string, unknown> | null, };
+passive: Record<string, unknown> | null, 
+/**
+ * Solid-state rotary array: turning gains around a ring of still drivers.
+ * Absent or `enabled: false` leaves every existing speaker unchanged.
+ */
+rotary: RotarySettings | null, };

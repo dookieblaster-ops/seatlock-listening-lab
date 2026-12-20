@@ -317,6 +317,7 @@ pub fn register(registry: &mut Registry) {
     registry.register_outer("chamfered", parse_chamfered);
     registry.register_outer("sloped", parse_sloped);
     registry.register_outer("prism", parse_prism);
+    registry.register_outer("ring", parse_ring);
     registry.register_outer("tube", parse_tube);
     registry.register_outer("sheet_box", parse_sheet_box);
     registry.register_outer("revolved", revolved::parse);
@@ -660,6 +661,29 @@ fn parse_prism(fields: &Map<String, Value>) -> Result<Box<dyn OuterShape>, Strin
         required_f64(fields, "length_m")?,
         required_f64(fields, "wall_m")?,
         ["front", "back"],
+        None,
+    )?))
+}
+
+/// An outline in `[x, y]` extruded up along `z`. Side faces stand around a vertical
+/// axis, so drivers on those faces point out around the room.
+fn parse_ring(fields: &Map<String, Value>) -> Result<Box<dyn OuterShape>, String> {
+    let outline: Vec<[f64; 2]> = fields
+        .get("outline_m")
+        .and_then(Value::as_array)
+        .ok_or("missing outline_m")?
+        .iter()
+        .map(|point| {
+            let (a, b) = point2(point);
+            [a, b]
+        })
+        .collect();
+    Ok(Box::new(prism::Prism::new(
+        prism::Axis::Z,
+        &outline,
+        required_f64(fields, "height_m")?,
+        required_f64(fields, "wall_m")?,
+        ["bottom", "top"],
         None,
     )?))
 }

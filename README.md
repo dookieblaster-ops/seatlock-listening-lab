@@ -129,11 +129,13 @@ New ideas arrive after the code exists: a new outer shape, a new internal elemen
 
 ### 2.7 Rotary array
 
-Owner request, 2026-12-20. Not built yet. The build brief for the next session is `docs/rotary-array.md`.
+Owner request, 2026-12-20. As built. The build brief is `docs/rotary-array.md`.
 
 The lab can try a solid-state rotary array: several sourced drivers on faces around a cabinet, facing outward, with one input faded from driver to driver so the loud direction turns. The drivers stay still. The setting is off by default, so ordinary speakers do not change.
 
-When the turning is on, listen mode plays the changing driver levels. The usual hi-fi graphs and score apply only with the turning stopped, and the page says so. The fidelity label says the drivers do not move, moving-source pitch shift is not modeled, and the sound depends on listening position. Cost includes every driver and enough amplifier channels to drive them. This experiment is not a Leslie speaker and is not scored as one.
+When the turning is on, listen mode plays the changing driver levels, sample by sample, before each driver's impulse. The usual hi-fi graphs and score apply only with the turning stopped, and the page says so. The fidelity label says the drivers do not move, moving-source pitch shift is not modeled, and the sound depends on listening position. Cost includes every driver and enough amplifier channels to drive them. This experiment is not a Leslie speaker and is not scored as one.
+
+As built: outer shape `ring` extrudes an `[x, y]` outline up the vertical axis, so side faces stand around the cabinet. Example `rotary-array` uses eight Dayton ND65-4 drivers (catalog record and Parts Express page opened 2026-12-20: 2.52 in outer, 2.05 in cut-out, 1.89 in depth, $23.98) on 80 mm faces of a regular octagon. Two Dayton KABD-4100 boards give eight amplifier channels; the catalog has no eight-channel board. Each driver window is a Blackman fade spanning four of the eight slots (half the ring), so up to four drivers sound at once. The paper's overlap text disagrees with itself (two drivers in one figure, four in the implementation text); this build uses four and checks it. Direction is counterclockwise viewed from above, from side-1 to side-2. Speed is 50 to 400 turns a minute, with 100, 200, and 300 as the paper's starting choices.
 
 ### 2.6 The lab generates
 
@@ -241,7 +243,7 @@ The lab is a playground, so new ideas will arrive after the code exists. Each fa
 
 | Family | A member must provide | First members (level) |
 | --- | --- | --- |
-| Outer shape | The print solid or stock parts; inside tests for its air and for the whole cabinet, or a mesh, for the voxel grid; named mounting surfaces that return a position and an outward direction for any surface coordinate; outline data for diffraction. | `box` (1), `prism`, `tube`, and `sheet_box` (2), `revolved` and `loft` (3), imported `mesh` (3, owner request 2026-11-12) |
+| Outer shape | The print solid or stock parts; inside tests for its air and for the whole cabinet, or a mesh, for the voxel grid; named mounting surfaces that return a position and an outward direction for any surface coordinate; outline data for diffraction. | `box` (1), `prism`, `tube`, and `sheet_box` (2), `revolved` and `loft` (3), imported `mesh` (3, owner request 2026-11-12), `ring` (owner request 2026-12-20) |
 | Internal element | Its air or solid region; its role in the air network (node, edge, or shunt); its primitives for the print solid and the voxel grid. | chamber, duct, solid (1 to 2), placed plastic `voxels` (3), fill, passive radiator (3) |
 | Radiator | Its electrical impedance; its surface sources per volt (section 5.6): one net volume velocity, or a list of surface elements, each a place on the mounting surface measured from the mount point, an area, and a volume velocity; its limits; whether it pushes on the cabinet's air; what it needs from its mount; its lines for the fidelity label; the catalog parts it uses. | `cone` (1), `dml_panel` (3) |
 | Enclosure load model | `Z_ab` and `H_k` (section 5.2). | `lumped` (1), `fdtd` (1), `waveguide` (2) |
@@ -723,6 +725,12 @@ The Level 2 printed shapes, as they appear in a design file:
 { "kind": "prism", "outline_m": [[0.0, 0.0], [0.16, 0.0], [0.08, 0.2]], "length_m": 0.2, "wall_m": 0.008 }       // the front's [x, z] corners, extruded back along y
 ```
 
+**`ring`** (as built, owner request 2026-12-20): an outline in `[x, y]` extruded up along `z`. Side faces stand around a vertical axis, so a driver on a side faces out around the room. Surfaces are `bottom`, `top`, and `side-1`, `side-2`, ... from the first outline corner. Example `rotary-array`.
+
+```jsonc
+{ "kind": "ring", "outline_m": [[0.057, 0.0], [0.137, 0.0], [0.193, 0.057]], "height_m": 0.10, "wall_m": 0.008 }
+```
+
 The Level 3 curved shape, `revolved`: a body of revolution about the front-to-back axis, with a flat round front for a driver and a flat round back.
 
 ```jsonc
@@ -972,6 +980,7 @@ The user hears the simulated speaker and switches between designs.
 - From Level 3 the virtual speaker reproduces limit behavior audibly, so an overdriven design sounds overdriven.
 - From Level 3, when the design has a room, the virtual speaker includes the room estimate, so a radiator that faces away from the listener can be heard doing its job.
 - Parameters reach the kernel as messages. The kernel applies them at a block boundary with a crossfade.
+- **Rotary array** (as built, section 2.7): when `dsp.rotary.enabled` is true, the real-time kernel multiplies each ring channel by that driver's Blackman window on every sample, then the existing impulse for that driver is applied. A block-edge gain is too coarse for a turn of a few times a second. Turning stays off unless the design turns it on.
 
 Things that go wrong if ignored:
 
@@ -1188,6 +1197,7 @@ Unless a check says otherwise: 2.83 V RMS at the terminals, radiation model `poi
 - The screen holds design controls, the 3D view and graphs, score and cost, and a listen bar that is always within reach. Narrow screens stack them.
 - Materials are chosen from the catalog by name: the print material (foaming filaments marked), the wall build (solid, two skins filled with sand or gypsum cement, or two skins with a second filament; each heard through the wall model of section 5.11), a panel's material or its layers (with Sandwich and Plywood presets), and an imported damping part's material.
 - "Import a speaker" reads a 3MF or STL assembly: a quarter-turn control for its front, a table of its parts (solid in a print material, or damping with its flow resistivity), and buttons that place each sound source or a port by clicking the 3D view, with tilt and turn.
+- A rotary-array design has "Turn the sound around the cabinet" and a speed control. With turning on, the page shows cost and the driver levels over one turn, and does not draw a frozen frequency curve as the response.
 - A design is one file the owner can save, reopen, duplicate, and send to someone.
 - A part of a kind this build does not know is shown as unsupported. It is never dropped or hidden.
 
@@ -1201,6 +1211,7 @@ Say so in the interface wherever it matters.
 - Tweeter horns and waveguides, which need a different solver.
 - Each resonance's own wall loss (the 3D model applies one average, section 5.5). A chamber's `fill` and imported damping parts both use Delany–Bazley Cap in the everyday networks and Rayleigh in the full 3D model (section 5.4 / 5.5); a part whose centroid sits outside every chamber is left out of the everyday network.
 - Voice-coil heating over time, and distortion.
+- For the rotary array: moving-source pitch shift (Doppler). The drivers stay still; only the level walks from driver to driver.
 - Mutual inductance and transformer models in a passive board (series R, L, and C and driver loads are in; section 7).
 
 ## 16. Glossary

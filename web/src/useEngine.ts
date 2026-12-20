@@ -182,6 +182,13 @@ export type ListenPackage = {
   fir_wavs?: FirWavExport[];
   spl_1k_db: number;
   correction_on: boolean;
+  rotary?: {
+    enabled: boolean;
+    rpm: number;
+    overlap_drivers: number;
+    direction: string;
+    speakers: number;
+  } | null;
   error?: string;
 };
 
@@ -267,6 +274,13 @@ export type SimulateResult = {
     diffuse_spl_db: number[];
   } | null;
   /** CTA-2034 curves and Olive preference rating (README 2.6). */
+  rotary?: {
+    enabled: boolean;
+    rpm: number;
+    overlap_drivers: number;
+    direction: string;
+    turn_gains: number[][];
+  } | null;
   cta2034?: {
     on_axis_db: number[];
     listening_window_db: number[];

@@ -23,7 +23,7 @@ import {
 } from "./printSolid";
 import type { FullMessage } from "./fdtdWorker";
 import { useEngine, type GeometryReport, type SimulateResult } from "./useEngine";
-import { coefficientMessage, useListen, type ListenSource } from "./useListen";
+import { coefficientMessage, rotaryMessage, useListen, type ListenSource } from "./useListen";
 import { WaveView, type WaveFieldReport } from "./WaveView";
 import type { WaveMessage } from "./wavefieldWorker";
 import "./App.css";
@@ -60,6 +60,12 @@ type Design = {
       max_filters: number;
       linear_phase?: boolean;
     };
+    rotary?: {
+      enabled: boolean;
+      rpm: number;
+      overlap_drivers: number;
+      direction: string;
+    } | null;
   };
   electronics: { amplifiers: string[]; dsp_device: string | null };
   build: { material: string; infill_fraction: number; stereo_pair: boolean; extras_cost: number };
@@ -196,6 +202,13 @@ export default function App() {
     await publish(JSON.parse(checked.canonical_json) as Design, "sealed-test.seatlock.json");
   }
 
+  async function loadRotaryExample() {
+    const response = await fetch("/examples/rotary-array.seatlock.json");
+    const text = await response.text();
+    const checked = await designCheck(text);
+    await publish(JSON.parse(checked.canonical_json) as Design, "rotary-array.seatlock.json");
+  }
+
   function updateNumber(path: string, value: number) {
     if (!design || Number.isNaN(value)) {
       return;
@@ -320,6 +333,9 @@ export default function App() {
           />
           <button type="button" onClick={() => void loadExample()} data-testid="load-example">
             Load example sealed box
+          </button>
+          <button type="button" onClick={() => void loadRotaryExample()} data-testid="load-rotary-example">
+            Load example rotary array
           </button>
           <button type="button" onClick={onSave} disabled={!canonical}>
             Save design
@@ -756,6 +772,105 @@ export default function App() {
         </section>
       )}
 
+      {design?.dsp.rotary && (
+        <section className="panel" data-testid="rotary-panel">
+          <h2>Turn the sound around the cabinet</h2>
+          <p data-testid="rotary-limits">
+            The drivers stay still. The turning comes from fading the level from driver to driver.
+            Pitch shift from a moving source is not modeled. The sound depends on where the listener
+            sits. The ordinary hi-fi score does not judge the rotating sound. This is not a Leslie
+            speaker. The loud direction walks from side 1 to side 2 and onward, counterclockwise
+            viewed from above. Each driver uses a Blackman fade across half the ring, so up to four
+            of the eight drivers sound at once.
+          </p>
+          <label className="check">
+            <input
+              data-testid="rotary-enable"
+              type="checkbox"
+              checked={design.dsp.rotary.enabled}
+              onChange={(event) => {
+                const next = structuredClone(design);
+                if (!next.dsp.rotary) {
+                  return;
+                }
+                next.dsp.rotary.enabled = event.target.checked;
+                void publish(next, designName);
+                if (playback.playing) {
+                  playback.send(
+                    rotaryMessage({
+                      enabled: next.dsp.rotary.enabled,
+                      rpm: next.dsp.rotary.rpm,
+                      speakers: next.speaker.radiators.length,
+                      overlap_drivers: next.dsp.rotary.overlap_drivers,
+                    }),
+                  );
+                }
+              }}
+            />
+            Turn the sound around the cabinet
+          </label>
+          <label>
+            Speed (turns per minute)
+            <input
+              data-testid="rotary-rpm"
+              type="range"
+              min={50}
+              max={400}
+              step={10}
+              value={design.dsp.rotary.rpm}
+              onChange={(event) => {
+                const next = structuredClone(design);
+                if (!next.dsp.rotary) {
+                  return;
+                }
+                next.dsp.rotary.rpm = Number(event.target.value);
+                void publish(next, designName);
+                if (playback.playing) {
+                  playback.send(
+                    rotaryMessage({
+                      enabled: next.dsp.rotary.enabled,
+                      rpm: next.dsp.rotary.rpm,
+                      speakers: next.speaker.radiators.length,
+                      overlap_drivers: next.dsp.rotary.overlap_drivers,
+                    }),
+                  );
+                }
+              }}
+            />
+            <span data-testid="rotary-rpm-value">{design.dsp.rotary.rpm}</span>
+          </label>
+          <div className="row">
+            {[100, 200, 300].map((rpm) => (
+              <button
+                key={rpm}
+                type="button"
+                data-testid={`rotary-rpm-${rpm}`}
+                onClick={() => {
+                  const next = structuredClone(design);
+                  if (!next.dsp.rotary) {
+                    return;
+                  }
+                  next.dsp.rotary.rpm = rpm;
+                  void publish(next, designName);
+                  if (playback.playing) {
+                    playback.send(
+                      rotaryMessage({
+                        enabled: next.dsp.rotary.enabled,
+                        rpm,
+                        speakers: next.speaker.radiators.length,
+                        overlap_drivers: next.dsp.rotary.overlap_drivers,
+                      }),
+                    );
+                  }
+                }}
+              >
+                {rpm} turns a minute
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
       {geom && solid && (
         <section className="panel">
           <h2>Cabinet</h2>
@@ -775,7 +890,12 @@ export default function App() {
             positions={solid.positions}
             indices={solid.indices}
             driver={geom.mounts[0]?.position_m ?? null}
-            markers={design?.speaker.enclosure.outer.kind === "mesh" ? geom.mounts.slice(1).map((m) => m.position_m) : undefined}
+            markers={
+              design?.speaker.enclosure.outer.kind === "mesh" ||
+              design?.speaker.enclosure.outer.kind === "ring"
+                ? geom.mounts.slice(1).map((m) => m.position_m)
+                : undefined
+            }
             onPick={
               picking && design
                 ? (point, normal) => {
@@ -1242,6 +1362,13 @@ export default function App() {
             Bass limit {sim.f6_hz.toFixed(0)} Hz. Evenness {sim.flatness_db.toFixed(1)} dB. Maximum
             clean level {sim.max_spl_metric_db.toFixed(0)} dB. Cost: {sim.cost.summary}
           </p>
+          {sim.rotary && (
+            <p data-testid="rotary-score-note">
+              {sim.rotary.enabled
+                ? "Turning is on. The hi-fi score and frequency graphs are for the cabinet with the turning stopped."
+                : "This is the cabinet with the turning stopped. Every ring driver is at the same fixed level."}
+            </p>
+          )}
           {sim.window_flatness_db !== undefined && sim.axis_flatness_db !== undefined ? (
             <p
               data-testid="evenness-parts"
@@ -1433,6 +1560,35 @@ export default function App() {
               ))}
             </ul>
           )}
+          {sim.rotary?.enabled ? (
+            <div data-testid="rotary-turn-graph">
+              <p>
+                Driver levels over one turn. A frequency graph assumes a steady speaker, so it is
+                not drawn while the sound is turning.
+              </p>
+              <svg viewBox="0 0 320 140" role="img" aria-label="Driver levels over one turn">
+                {sim.rotary.turn_gains[0]?.map((_, driver) => {
+                  const points = sim.rotary!.turn_gains
+                    .map((row, index) => {
+                      const x = 10 + (index / Math.max(1, sim.rotary!.turn_gains.length - 1)) * 300;
+                      const y = 120 - (row[driver] ?? 0) * 100;
+                      return `${x},${y}`;
+                    })
+                    .join(" ");
+                  return (
+                    <polyline
+                      key={driver}
+                      fill="none"
+                      stroke={`hsl(${(driver * 40) % 360} 50% 35%)`}
+                      strokeWidth="1.5"
+                      points={points}
+                    />
+                  );
+                })}
+              </svg>
+              <p data-testid="rotary-cost">Cost: {sim.cost.summary}</p>
+            </div>
+          ) : (
           <Graph
             title="Loudness"
             explanation="How loud this speaker is at each frequency, on axis. A second design, if loaded, is drawn in brown."
@@ -1443,7 +1599,8 @@ export default function App() {
             testId="response-graph"
             fidelity={fidelityText(curve.fidelity)}
           />
-          {sim.in_room && (
+          )}
+          {!sim.rotary?.enabled && sim.in_room && (
             <Graph
               title="Loudness in the room"
               explanation="The sound at the listening position with the wall behind the speaker and the room's reverberant sound added. The direct sound alone is drawn in brown. The score is taken from this curve."
@@ -1455,7 +1612,7 @@ export default function App() {
               fidelity={fidelityText(sim.fidelity)}
             />
           )}
-          {sim.cta2034 && (
+          {!sim.rotary?.enabled && sim.cta2034 && (
             <Graph
               title="Predicted in-room (CTA-2034)"
               explanation="The CTA-2034 predicted in-room response: 12% listening window, 44% early reflections, and 44% sound power. The level straight ahead is drawn in brown. The preference rating comes from this family of curves."
@@ -1467,7 +1624,7 @@ export default function App() {
               fidelity={fidelityText(sim.fidelity)}
             />
           )}
-          {sim.radiators.map((radiatorCurve, index) => (
+          {!sim.rotary?.enabled && sim.radiators.map((radiatorCurve, index) => (
             <Graph
               key={`driver-graph-${index}`}
               title={`Driver ${index + 1}`}
@@ -1480,7 +1637,7 @@ export default function App() {
               fidelity={fidelityText(radiatorCurve.fidelity)}
             />
           ))}
-          {curve.port_speed_m?.some((speed) => speed > 0) && (
+          {!sim.rotary?.enabled && curve.port_speed_m?.some((speed) => speed > 0) && (
             <Graph
               title="Port air speed"
               explanation="How fast air moves in the port. It gets noisy above about 17 m/s."
@@ -1491,6 +1648,7 @@ export default function App() {
               fidelity={fidelityText(curve.fidelity)}
             />
           )}
+          {!sim.rotary?.enabled && (
           <Graph
             title="Impedance"
             explanation="How hard the driver is for the amplifier to drive."
@@ -1500,6 +1658,8 @@ export default function App() {
             testId="impedance-graph"
             fidelity={fidelityText(curve.fidelity)}
           />
+          )}
+          {!sim.rotary?.enabled && (
           <Graph
             title="Cone travel"
             explanation="How far the cone moves (excursion) at the test voltage."
@@ -1509,6 +1669,7 @@ export default function App() {
             testId="excursion-graph"
             fidelity={fidelityText(curve.fidelity)}
           />
+          )}
         </section>
       )}
 
@@ -1583,9 +1744,8 @@ export default function App() {
               }
               void listen(canonical, on, 0, design?.dsp.sample_rate_hz ?? 48000).then((pack) => {
                 if (!pack.error) {
-                  playback.send(
-                    coefficientMessage(pack.channels),
-                  );
+                  playback.send(coefficientMessage(pack.channels));
+                  playback.send(rotaryMessage(pack.rotary ?? null));
                 }
               });
             }}
@@ -1610,7 +1770,7 @@ export default function App() {
                   if (pack.error) {
                     throw new Error(pack.error);
                   }
-                  return { channels: pack.channels, impulses: pack.impulses };
+                  return { channels: pack.channels, impulses: pack.impulses, rotary: pack.rotary };
                 },
               }).catch((err: unknown) => {
                 playback.setError(err instanceof Error ? err.message : String(err));

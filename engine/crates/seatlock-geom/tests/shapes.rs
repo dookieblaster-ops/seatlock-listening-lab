@@ -24,6 +24,24 @@ fn sloped() -> Value {
     json!({ "kind": "sloped", "width_m": 0.16, "height_m": 0.25, "depth_bottom_m": 0.20,
             "depth_top_m": 0.15, "wall_m": 0.008 })
 }
+fn ring() -> Value {
+    json!({
+        "kind": "ring",
+        "height_m": 0.20,
+        "wall_m": 0.008,
+        "outline_m": [
+            [0.056569, 0.000000],
+            [0.136569, 0.000000],
+            [0.193137, 0.056569],
+            [0.193137, 0.136569],
+            [0.136569, 0.193137],
+            [0.056569, 0.193137],
+            [0.000000, 0.136569],
+            [0.000000, 0.056569]
+        ]
+    })
+}
+
 fn prism() -> Value {
     // A hexagonal front, 0.20 m across the flats' corners, extruded 0.18 m deep.
     let outline: Vec<[f64; 2]> = (0..6)
@@ -41,6 +59,7 @@ fn all() -> Vec<(&'static str, Value)> {
         ("chamfered", chamfered()),
         ("sloped", sloped()),
         ("prism", prism()),
+        ("ring", ring()),
     ]
 }
 
@@ -200,6 +219,9 @@ fn every_printed_shape_knows_where_its_plastic_is() {
         json!({ "kind": "box", "width_m": 0.16, "height_m": 0.25, "depth_m": 0.18, "wall_m": 0.008 }),
     ));
     for (name, fields) in list {
+        if name == "ring" {
+            continue;
+        }
         let shape = shape(fields);
         // Inside the front wall's thickness, low and central; then in the air; then outside.
         let [sx, _, _] = shape.outer_size_m().unwrap();
@@ -223,4 +245,26 @@ fn every_printed_shape_knows_where_its_plastic_is() {
         ];
         assert!(!shape.contains_solid(out).unwrap(), "{name} outside");
     }
+}
+
+#[test]
+fn a_ring_side_face_holds_plastic_and_points_out() {
+    let shape = shape(ring());
+    let pose = shape.mount_pose("side-1", [0.040, 0.050]).unwrap();
+    assert!(pose.outward[2].abs() < 0.05, "{:?}", pose.outward);
+    let o = pose.outward;
+    let p = pose.position_m;
+    let wall = [
+        p[0] - o[0] * 0.004,
+        p[1] - o[1] * 0.004,
+        p[2] - o[2] * 0.004,
+    ];
+    assert!(shape.contains_solid(wall).unwrap());
+    assert!(shape.contains_air([0.096, 0.096, 0.10]).unwrap());
+    let out = [
+        p[0] + o[0] * 0.004,
+        p[1] + o[1] * 0.004,
+        p[2] + o[2] * 0.004,
+    ];
+    assert!(!shape.contains_solid(out).unwrap());
 }

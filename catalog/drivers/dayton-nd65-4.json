@@ -23,21 +23,25 @@
     "cutout_diameter_m": 0.05207,
     "outer_diameter_m": 0.064008,
     "bolt_count": 4,
-    "depth_m": 0.048006,
-    "via": "search_extract"
+    "depth_m": 0.048006
   },
   "response_file": "catalog/drivers/responses/dayton-nd65-4.json",
   "source": {
     "url": "https://www.parts-express.com/pedocs/specs/290-204-dayton-audio-nd65-4-specifications.pdf",
     "title": "Dayton Audio ND65-4 specification sheet",
-    "read_on": "2026-11-10"
+    "read_on": "2026-12-20"
   },
   "price": {
     "amount": 23.98,
     "currency": "USD",
     "vendor": "Parts Express",
     "url": "https://www.parts-express.com/Dayton-Audio-ND65-4-2-1-2-Aluminum-Cone-Full-Range-Driver-290-204",
-    "read_on": "2026-11-10",
-    "via": "search_extract"
+    "read_on": "2026-12-20"
+  },
+  "mounting_source": {
+    "url": "https://www.parts-express.com/Dayton-Audio-ND65-4-2-1-2-Aluminum-Cone-Full-Range-Driver-290-204",
+    "title": "Dayton Audio ND65-4 product page, mounting information",
+    "read_on": "2026-12-20",
+    "note": "Overall outside diameter 2.52 in, baffle cutout 2.05 in, depth 1.89 in, four mounting holes. No bolt circle is printed."
   }
 }

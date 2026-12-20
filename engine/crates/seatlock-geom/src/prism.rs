@@ -16,6 +16,9 @@ pub enum Axis {
     Y,
     /// The outline is the left side, in `[y, z]`, extruded right along `x`.
     X,
+    /// The outline is the top, in `[x, y]`, extruded up along `z`. Side faces stand
+    /// around a vertical axis, which is the ring a rotary array needs.
+    Z,
 }
 
 impl Axis {
@@ -23,6 +26,7 @@ impl Axis {
         match self {
             Axis::Y => [a, t, b],
             Axis::X => [t, a, b],
+            Axis::Z => [a, b, t],
         }
     }
 }
@@ -218,6 +222,7 @@ impl Prism {
         let [front_dir, back_dir] = match axis {
             Axis::Y => [[0.0, -1.0, 0.0], [0.0, 1.0, 0.0]],
             Axis::X => [[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0]],
+            Axis::Z => [[0.0, 0.0, -1.0], [0.0, 0.0, 1.0]],
         };
         faces.push(Face {
             name: ends[0].to_string(),
@@ -259,6 +264,14 @@ impl Prism {
         let baffle_width_m = match axis {
             Axis::Y => points.iter().map(|p| p[0]).fold(0.0, f64::max),
             Axis::X => length_m,
+            Axis::Z => {
+                let mut longest = 0.0_f64;
+                for i in 0..n {
+                    let (p, q) = (points[i], points[(i + 1) % n]);
+                    longest = longest.max(((q[0] - p[0]).powi(2) + (q[1] - p[1]).powi(2)).sqrt());
+                }
+                longest
+            }
         };
         Ok(Prism {
             axis,
@@ -295,6 +308,12 @@ impl Prism {
                 [1.0, 0.0, 0.0],
                 [t0, 0.0, 0.0],
             ),
+            Axis::Z => (
+                [1.0, 0.0, 0.0],
+                [0.0, 1.0, 0.0],
+                [0.0, 0.0, 1.0],
+                [0.0, 0.0, t0],
+            ),
         };
         json!({ "op": "prism", "outline_m": outline, "origin_m": origin, "u": u, "v": v,
                 "w": w, "length_m": t1 - t0 })
@@ -316,6 +335,7 @@ impl OuterShape for Prism {
         Ok(match self.axis {
             Axis::Y => [a, self.length_m, b],
             Axis::X => [self.length_m, a, b],
+            Axis::Z => [a, b, self.length_m],
         })
     }
 
@@ -374,6 +394,7 @@ impl OuterShape for Prism {
         let (a, b, t) = match self.axis {
             Axis::Y => (x, z, y),
             Axis::X => (y, z, x),
+            Axis::Z => (x, y, z),
         };
         Ok(t > self.wall_m
             && t < self.length_m - self.wall_m
@@ -385,6 +406,7 @@ impl OuterShape for Prism {
         let (a, b, t) = match self.axis {
             Axis::Y => (x, z, y),
             Axis::X => (y, z, x),
+            Axis::Z => (x, y, z),
         };
         Ok(t > 0.0 && t < self.length_m && point_in_polygon(&self.outline, [a, b]))
     }
@@ -417,6 +439,7 @@ impl OuterShape for Prism {
         let (a, b, t) = match self.axis {
             Axis::Y => (x, z, y),
             Axis::X => (y, z, x),
+            Axis::Z => (x, y, z),
         };
         let outer = t > 0.0 && t < self.length_m && point_in_polygon(&self.outline, [a, b]);
         Ok(outer && !self.contains_air(point_m)?)

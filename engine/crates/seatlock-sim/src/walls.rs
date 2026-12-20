@@ -10,7 +10,15 @@ use seatlock_core::registry::{OuterShape, SourcePatch};
 use serde_json::Value;
 
 /// Outer shapes whose walls are printed plastic of the design's `wall_m`.
-const PRINTED: [&str; 6] = ["box", "rounded", "chamfered", "sloped", "prism", "revolved"];
+const PRINTED: [&str; 7] = [
+    "box",
+    "rounded",
+    "chamfered",
+    "sloped",
+    "prism",
+    "revolved",
+    "ring",
+];
 
 /// Printed shapes plus imported mesh cabinets (walls measured from the solid).
 fn walls_modeled(kind: &str) -> bool {

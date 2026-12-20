@@ -6,7 +6,7 @@
 | **Summary** | Real-time audio kernel for the AudioWorklet: same biquad step as DSP plus fixed-budget FIR convolution; no allocation in `process`. |
 | **Code** | `engine/crates/seatlock-rt/` |
 | **Spec** | README §3, §7, §10 |
-| **Updated** | 2026-11-26 |
+| **Updated** | 2026-12-20 |
 | **Status** | living |
 
 ## Overview
@@ -22,7 +22,7 @@ Separate Wasm module from the sim worker. The page fetches `.wasm` bytes and ins
 
 1. Offline sim builds coefficients / FIR taps / convolution data (`listen_package`).
 2. Worklet loads `seatlock_rt.wasm` and receives numeric parameter buffers only; FIR taps are copied into a scratch buffer then `seatlock_rt_add_fir`.
-3. `seatlock_rt_process` runs fixed-size frames without allocating (gain → delay → biquads → FIR cascade).
+3. `seatlock_rt_process` runs fixed-size frames without allocating (gain → delay → biquads → FIR cascade). When rotary turning is on, each ring channel is then multiplied by that driver's Blackman window for the current sample.
 
 ## Checks
 

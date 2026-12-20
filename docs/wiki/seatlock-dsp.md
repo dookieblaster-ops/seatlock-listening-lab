@@ -6,7 +6,7 @@
 | **Summary** | Digital filter blocks: biquads, crossovers, FIR, delay, gain, polarity, limiter, dynamic bass — shared by offline sim and the real-time kernel. |
 | **Code** | `engine/crates/seatlock-dsp/` |
 | **Spec** | README §7, §10 |
-| **Updated** | 2026-11-26 |
+| **Updated** | 2026-12-20 |
 | **Status** | living |
 
 ## Overview
@@ -27,6 +27,7 @@ DSP blocks implement both frequency response (for graphs) and sample processing 
 | `fir` | Explicit-tap FIR; Hann-sinc complementary linear-phase crossover taps |
 | `dynamic_bass` | C6 look-ahead limiter from free-air `X/V` (bilinear IIR sidechain) |
 | `wav` | Mono IEEE float32 WAV encode/decode for FIR export |
+| `rotary` | Blackman ring windows for the rotary array (gains per driver over a turn) |
 
 ## How it works
 

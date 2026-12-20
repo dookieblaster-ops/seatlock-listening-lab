@@ -5,7 +5,7 @@
 #![allow(static_mut_refs, clippy::missing_safety_doc)]
 
 use core::f64::consts::TAU;
-use seatlock_dsp::biquad_step;
+use seatlock_dsp::{biquad_step, ring_gain};
 
 const FRAMES: usize = 128;
 const CHANNELS: usize = 16;
@@ -192,6 +192,11 @@ struct RtState {
     from: [Chain; CHANNELS],
     to: [Chain; CHANNELS],
     staged: [Staged; CHANNELS],
+    rotary_on: bool,
+    rotary_rpm: f64,
+    rotary_n: usize,
+    rotary_overlap: usize,
+    rotary_phase: f64,
 }
 
 const fn chains() -> [Chain; CHANNELS] {
@@ -215,6 +220,11 @@ static mut STATE: RtState = RtState {
     from: chains(),
     to: chains(),
     staged: [Staged::empty(); CHANNELS],
+    rotary_on: false,
+    rotary_rpm: 100.0,
+    rotary_n: 8,
+    rotary_overlap: 4,
+    rotary_phase: 0.0,
 };
 
 static mut OUTPUT: [[f32; FRAMES]; CHANNELS] = [[0.0; FRAMES]; CHANNELS];
@@ -227,6 +237,8 @@ pub extern "C" fn seatlock_rt_init(sample_rate: f64) {
         unsafe {
             STATE.sample_rate = sample_rate;
             STATE.phase = 0.0;
+            STATE.rotary_phase = 0.0;
+            STATE.rotary_on = false;
             STATE.fade_step = 1.0 / (0.020 * sample_rate);
         }
     }
@@ -375,6 +387,20 @@ pub extern "C" fn seatlock_rt_add_fir(channel: u32, n: u32) -> u32 {
     }
 }
 
+/// Turning gains for a ring of still drivers. Off leaves every channel as it was.
+#[no_mangle]
+pub extern "C" fn seatlock_rt_set_rotary(enabled: u32, rpm: f64, speakers: u32, overlap: u32) {
+    unsafe {
+        STATE.rotary_on = enabled != 0 && rpm > 0.0 && speakers > 0;
+        STATE.rotary_rpm = rpm.max(0.0);
+        STATE.rotary_n = (speakers as usize).clamp(1, CHANNELS);
+        STATE.rotary_overlap = (overlap as usize).clamp(1, STATE.rotary_n);
+        if !STATE.rotary_on {
+            STATE.rotary_phase = 0.0;
+        }
+    }
+}
+
 /// Start a 20 ms crossfade from the filters that are playing to the staged ones.
 #[no_mangle]
 pub extern "C" fn seatlock_rt_commit() {
@@ -466,11 +492,26 @@ pub unsafe extern "C" fn seatlock_rt_process(frames: usize) {
         };
         let x = raw * gain * scale;
         let fade = STATE.fade;
+        let rotary_on = STATE.rotary_on;
+        let rotary_n = STATE.rotary_n.min(channels);
+        let rotary_overlap = STATE.rotary_overlap;
+        let rotary_phase = STATE.rotary_phase;
         for (channel, slot) in OUTPUT.iter_mut().enumerate().take(channels) {
             let from = STATE.from[channel].run(x);
             let to = STATE.to[channel].run(x);
             let mixed = from * (1.0 - fade) + to * fade;
-            slot[frame] = mixed as f32;
+            let turn = if rotary_on && channel < rotary_n {
+                ring_gain(rotary_phase, channel, rotary_n, rotary_overlap)
+            } else {
+                1.0
+            };
+            slot[frame] = (mixed * turn) as f32;
+        }
+        if rotary_on && sr > 0.0 {
+            STATE.rotary_phase += STATE.rotary_rpm / 60.0 / sr;
+            if STATE.rotary_phase >= 1.0 {
+                STATE.rotary_phase -= STATE.rotary_phase.floor();
+            }
         }
         OUTPUT.iter_mut().skip(channels).for_each(|channel| {
             channel[frame] = 0.0;
@@ -624,6 +665,71 @@ mod tests {
                 OUTPUT[0][2]
             );
             assert!(OUTPUT[0][3].abs() < 1e-6);
+        }
+    }
+
+    #[test]
+    fn rotary_level_walks_from_channel_to_channel() {
+        let _guard = LOCK.lock().unwrap();
+        unsafe {
+            seatlock_rt_init(48_000.0);
+            seatlock_rt_set_source(0, 400.0, 0.5);
+            seatlock_rt_set_voltage(2.83);
+            seatlock_rt_set_channels(8);
+            for channel in 0..8 {
+                seatlock_rt_clear_channel(channel);
+                seatlock_rt_set_channel_gain(channel, 1.0);
+            }
+            seatlock_rt_commit();
+            seatlock_rt_set_rotary(1, 300.0, 8, 4);
+            STATE.fade = 1.0;
+            // One turn at 300 rpm is 0.2 s = 9600 samples. Sample eight windows.
+            let window = 1200;
+            let mut peaks = Vec::new();
+            for _ in 0..8 {
+                let mut energy = [0.0; 8];
+                let mut left = window;
+                while left > 0 {
+                    let frames = left.min(FRAMES);
+                    seatlock_rt_process(frames);
+                    for channel in 0..8 {
+                        for sample in OUTPUT[channel].iter().take(frames) {
+                            energy[channel] += f64::from(*sample) * f64::from(*sample);
+                        }
+                    }
+                    left -= frames;
+                }
+                let peak = energy
+                    .iter()
+                    .enumerate()
+                    .max_by(|a, b| a.1.partial_cmp(b.1).unwrap())
+                    .unwrap()
+                    .0;
+                peaks.push(peak);
+            }
+            let mut walked = false;
+            for pair in peaks.windows(2) {
+                if pair[0] != pair[1] {
+                    walked = true;
+                }
+            }
+            assert!(walked, "level stayed on one channel: {peaks:?}");
+            assert!(peaks.iter().all(|peak| *peak < 8), "{peaks:?}");
+            // Existing speakers: turning off restores equal full-level channels.
+            seatlock_rt_set_rotary(0, 100.0, 8, 4);
+            seatlock_rt_process(FRAMES);
+            let mut rms = [0.0; 2];
+            for channel in 0..2 {
+                let mut energy = 0.0;
+                for sample in &OUTPUT[channel] {
+                    energy += f64::from(*sample) * f64::from(*sample);
+                }
+                rms[channel] = (energy / FRAMES as f64).sqrt();
+            }
+            assert!(
+                (rms[0] - rms[1]).abs() < 0.02,
+                "turning off should leave channels equal: {rms:?}"
+            );
         }
     }
 }

@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use seatlock_core::design::{
     BuildSection, CorrectionSettings, DesignFile, DspSection, ElectronicsSection, EnclosureSection,
-    KindPart, ListeningSection, MountRecord, PerRadiatorDsp, SpeakerSection,
+    KindPart, ListeningSection, MountRecord, PerRadiatorDsp, RotarySettings, SpeakerSection,
 };
 use seatlock_core::issue::{Issue, Severity};
 use ts_rs::TS;
@@ -27,4 +27,5 @@ fn export_typescript_bindings() {
     CorrectionSettings::export().expect("export CorrectionSettings");
     ElectronicsSection::export().expect("export ElectronicsSection");
     BuildSection::export().expect("export BuildSection");
+    RotarySettings::export().expect("export RotarySettings");
 }

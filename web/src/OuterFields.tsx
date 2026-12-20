@@ -202,6 +202,31 @@ export function OuterFields({
           </label>
         </>
       )}
+      {kind === "ring" && (
+        <>
+          <NumberField
+            label="Height (mm)"
+            testId="ring-height-mm"
+            value={mm(Number(outer.height_m))}
+            onChange={(value) => onNumber("height_m", value / 1000)}
+          />
+          <NumberField
+            label="Wall thickness (mm)"
+            testId="ring-wall-mm"
+            value={mm(Number(outer.wall_m))}
+            onChange={(value) => onNumber("wall_m", value / 1000)}
+          />
+          <label className="wide">
+            Top outline (meters, [x, y] corners)
+            <textarea
+              data-testid="ring-outline"
+              rows={6}
+              value={JSON.stringify(outer.outline_m ?? [], null, 2)}
+              onChange={(event) => onJson("outline_m", event.target.value)}
+            />
+          </label>
+        </>
+      )}
       {kind === "loft" && (
         <>
           <NumberField
@@ -293,6 +318,7 @@ export function OuterFields({
         kind !== "revolved" &&
         kind !== "sloped" &&
         kind !== "prism" &&
+        kind !== "ring" &&
         kind !== "box" &&
         kind !== "rounded" &&
         kind !== "chamfered" &&

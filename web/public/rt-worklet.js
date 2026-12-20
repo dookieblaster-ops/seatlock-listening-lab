@@ -38,6 +38,10 @@ class SeatlockRtProcessor extends AudioWorkletProcessor {
         this.exports.seatlock_rt_set_voltage(data[1] || 0);
       } else if (command === 3) {
         this.loadCoefficients(data);
+      } else if (command === 4) {
+        if (typeof this.exports.seatlock_rt_set_rotary === "function") {
+          this.exports.seatlock_rt_set_rotary(data[1] || 0, data[2] || 0, data[3] || 0, data[4] || 4);
+        }
       }
     };
   }
