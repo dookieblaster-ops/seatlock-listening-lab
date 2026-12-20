@@ -133,9 +133,53 @@ pub struct DspSection {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[cfg_attr(feature = "typescript", ts(type = "Record<string, unknown> | null"))]
     pub passive: Option<Value>,
+    /// Solid-state rotary array: turning gains around a ring of still drivers.
+    /// Absent or `enabled: false` leaves every existing speaker unchanged.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rotary: Option<RotarySettings>,
     #[serde(default, flatten)]
     #[cfg_attr(feature = "typescript", ts(skip))]
     pub extra: Map<String, Value>,
+}
+
+/// Turning setting for a ring of drivers (README section 2.7). Off by default.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[cfg_attr(feature = "typescript", derive(TS))]
+#[cfg_attr(
+    feature = "typescript",
+    ts(export, export_to = "../../../../web/src/generated/RotarySettings.ts")
+)]
+pub struct RotarySettings {
+    #[serde(default)]
+    pub enabled: bool,
+    /// Turns per minute. The Nottingham piano demos used about 100, 200, and 300.
+    #[serde(default = "default_rotary_rpm")]
+    pub rpm: f64,
+    /// How many ring slots each driver's window spans. Four of eight is half the ring.
+    #[serde(default = "default_rotary_overlap")]
+    pub overlap_drivers: u32,
+    /// `counterclockwise` walks side-1 to side-2 and onward, viewed from above.
+    #[serde(default = "default_rotary_direction")]
+    pub direction: String,
+    #[serde(default, flatten)]
+    #[cfg_attr(feature = "typescript", ts(skip))]
+    pub extra: Map<String, Value>,
+}
+
+fn default_rotary_rpm() -> f64 {
+    100.0
+}
+fn default_rotary_overlap() -> u32 {
+    4
+}
+fn default_rotary_direction() -> String {
+    "counterclockwise".to_string()
+}
+
+impl RotarySettings {
+    pub fn is_on(&self) -> bool {
+        self.enabled && self.rpm > 0.0
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]

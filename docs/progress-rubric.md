@@ -58,6 +58,8 @@ Use a **20-character** bar. Filled `█`, empty `░`. Count of filled chars = `
 
 Recompute the bar when track scores or queue items change. If only documentation moved, still refresh **Notes** when the open queue changed.
 
+The rotary array (README 2.7) is a playground experiment beside these tracks. It does not change the Level 3 mean.
+
 ## Owner-facing one-liner
 
 In the chat reply (plain language), repeat the bar and one sentence, for example:

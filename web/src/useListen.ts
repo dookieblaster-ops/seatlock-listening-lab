@@ -31,6 +31,26 @@ const SOURCE_KIND = { tone: 0, pink: 1, sweep: 2, file: 3 } as const;
 
 export type ListenSource = keyof typeof SOURCE_KIND;
 
+export type RotaryListen = {
+  enabled: boolean;
+  rpm: number;
+  speakers: number;
+  overlap_drivers: number;
+};
+
+export function rotaryMessage(rotary: RotaryListen | null | undefined): Float64Array {
+  if (!rotary) {
+    return new Float64Array([4, 0, 0, 0, 4]);
+  }
+  return new Float64Array([
+    4,
+    rotary.enabled ? 1 : 0,
+    rotary.rpm,
+    rotary.speakers,
+    rotary.overlap_drivers || 4,
+  ]);
+}
+
 export function useListen() {
   const contextRef = useRef<AudioContext | null>(null);
   const nodeRef = useRef<AudioWorkletNode | null>(null);
@@ -63,7 +83,11 @@ export function useListen() {
       source: ListenSource;
       volts: number;
       file: ArrayBuffer | null;
-      prepare: (sampleRate: number) => Promise<{ channels: ListenChannel[]; impulses: number[][] }>;
+      prepare: (sampleRate: number) => Promise<{
+        channels: ListenChannel[];
+        impulses: number[][];
+        rotary?: RotaryListen | null;
+      }>;
     }) => {
       setError(null);
       const context = contextRef.current ?? new AudioContext();
@@ -112,6 +136,7 @@ export function useListen() {
       extrasRef.current.push(splitter, sum);
 
       send(coefficientMessage(prepared.channels.slice(0, count)));
+      send(rotaryMessage(prepared.rotary));
       send(new Float64Array([2, options.volts]));
       const kind = SOURCE_KIND[options.source];
       send(new Float64Array([1, kind, options.source === "tone" ? 440 : 3, 0.2]));

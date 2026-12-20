@@ -63,6 +63,74 @@ When a thread is done, add one line under **Resolved** at the bottom with the da
 
 ## Active thread
 
+### 2026-12-20 — Cursor — Handoff: start here. Rotary array built
+
+- **To:** next lead session (Claude or Cursor)
+- **Status:** handoff
+- **Context:** owner request 2026-12-20. Rotary array on branch `cursor/rotary-array-f122`. Level 3 playground experiment. Older Level 3 queue not started.
+
+**Progress:** 85% overall · Level 3 ≈ 79%
+`[█████████████████░░░] 85%`
+
+| Level | Done |
+| --- | ---: |
+| 0 Scaffold | 100% |
+| 1 One driver | 100% |
+| 2 Two-way | 100% |
+| 3 Novel / advanced | 79% |
+| 4 Real speakers | 0% |
+
+Track notes: `docs/progress-rubric.md` (unchanged; rotary is beside the tracks). **E2E-3:** `rear-panel` covered; `folded-line` quick and detailed models in the default suite; full 3D half is an ignored test, run on request.
+
+**Done this session:** Built the rotary array. Example `rotary-array`: `ring` cabinet, eight Dayton ND65-4 facing out, two KABD-4100 boards, turning off by default. Listen mode walks a Blackman window (four of eight slots) sample by sample. Page switch, speed, cost, driver-level plot, and the limits. Checks: windows, overlap, listen walk, fidelity label, existing speakers unchanged. Browser: open example, 3D, turning on/off, speed, cost.
+
+**Open, in order:**
+1. Merge this rotary-array work: Actions Check is green on #63. Waiting on the owner to merge, or a later lead session.
+2. Optional BEM high-ka lit-gap only if it blocks (it does not today).
+3. Criton leftovers only if a typed source appears (do not read the drawing).
+4. Optional: second backup remote / Pro protect-`main`.
+5. Deeper Level 3 remainder: broader generator families; track A undo/redo; listen/limit polish (track H). PR Map/Cap/Rap in FDTD stays labeled. Optimizer partitions stay out until rebuild can reshape chambers.
+
+**Pitfalls:** Do not claim a Leslie or a first invention. Do not invent drivers, prices, or channel counts. Turning is off by default. Hi-fi score and auto EQ apply to the turning-stopped case only. Do not add an electronic Doppler or Leslie model. Catalog KABD-4100 still holds $89.98 from 2026-11-10; the page opened 2026-12-20 listed $95.98. Existing pitfalls from the 2026-12-05 handoff still apply to the later queue.
+
+**Last check:** Baseline before code: `tools/cloud-check.sh` green (engine 341, browser 47, stable 1.100.1). After the change: `tools/cloud-check.sh` green (engine 349, browser 48, stable 1.100.1). Actions Check green on #63 @ `d5c3117`.
+
+**Next step:** When this PR is on `main`, open a fresh chat and paste **Continue development** from `docs/new-chat.md`. Next work is the older Level 3 remainder, not another rotary slice unless the owner asks.
+
+### 2026-12-20 — Cursor — Handoff: start here. Build the rotary array
+
+- **To:** next lead session (Claude or Cursor)
+- **Status:** handoff
+- **Context:** owner request 2026-12-20. Brief on branch `cursor/rotary-array-brief-a7c0` until that brief is on `main`. Level 3 playground experiment. No rotary code yet.
+
+**Progress:** 85% overall · Level 3 ≈ 79%
+`[█████████████████░░░] 85%`
+
+| Level | Done |
+| --- | ---: |
+| 0 Scaffold | 100% |
+| 1 One driver | 100% |
+| 2 Two-way | 100% |
+| 3 Novel / advanced | 79% |
+| 4 Real speakers | 0% |
+
+(scores: docs/progress-rubric.md — unchanged; this session wrote the brief only)
+
+**Done this session:** Owner asked to put the Nottingham solid-state rotary-array idea into Seatlock, and to leave instructions plus a paste for the next chat. Brief: `docs/rotary-array.md`. Product rule: README 2.7. Paste: `docs/new-chat.md` **Build the rotary array**. STATUS notes the request. No simulator code changed.
+
+**Open, in order:**
+1. Build the rotary array in `docs/rotary-array.md`. Ring cabinet with sourced drivers facing out, cost, turning gains in listen mode, labels, checks, browser verification. Do this before the older queue.
+2. Optional BEM high-ka lit-gap only if it blocks (it does not today).
+3. Criton leftovers only if a typed source appears (do not read the drawing).
+4. Optional: second backup remote / Pro protect-`main`.
+5. Deeper Level 3 remainder: broader generator families; track A undo/redo; listen/limit polish (track H). PR Map/Cap/Rap in FDTD stays labeled. Optimizer partitions stay out until rebuild can reshape chambers.
+
+**Pitfalls:** Do not claim a Leslie or a first invention. Do not invent drivers, prices, or channel counts. `prism` side faces are the wrong ring: its outline is the front, extruded backward. Turning is off by default. Hi-fi score and auto EQ apply to the turning-stopped case only. Listen gain must move during playback, not only at a block edge. Paper overlap text disagrees with itself (two drivers vs four); pick one, document it, check it. Do not add an electronic Doppler or Leslie model for this slice. Existing pitfalls from the 2026-12-05 handoff still apply to the later queue.
+
+**Last check:** This session changed docs only. Last green full check remains the where-the-money-matters handoff (`tools/cloud-check.sh`, engine 341 passed). The build session must run checks before changing code.
+
+**Next step:** Open a fresh chat and paste **Build the rotary array** from `docs/new-chat.md`. If `docs/rotary-array.md` is not on `main`, read it from `cursor/rotary-array-brief-a7c0`.
+
 ### 2026-12-05 — Cursor — Handoff: start here. Where-the-money-matters on main
 
 - **To:** next lead session (Claude or Cursor)

@@ -8,11 +8,13 @@ use std::f64::consts::PI;
 mod crossover;
 mod dynamic_bass;
 mod fir;
+pub mod rotary;
 pub mod wav;
 
 pub use crossover::{crossover_biquad_coefficients, crossover_block, prefer_inverted_high};
 pub use dynamic_bass::{dynamic_bass_block, parse_dynamic_bass, x_over_v_mag};
 pub use fir::{fir_block, linear_phase_crossover_block, linear_phase_crossover_taps};
+pub use rotary::{ring_gain, ring_gains, DEFAULT_OVERLAP_DRIVERS};
 pub use wav::mono_f32_wav;
 
 pub fn register(registry: &mut Registry) {

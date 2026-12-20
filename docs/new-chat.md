@@ -10,6 +10,30 @@ Paste one of the blocks below into an agent chat. Each session starts with no me
 Work on my GitHub repository dookieblaster-ops/seatlock-listening-lab. Attach it, then Check COMS.md.
 ```
 
+## Build the rotary array (owner request, 2026-12-20)
+
+Paste this into a new chat to build the solid-state rotary array. The full brief is `docs/rotary-array.md`.
+
+```text
+Work on my GitHub repository dookieblaster-ops/seatlock-listening-lab. Attach it, then build the rotary array.
+
+Follow COMS.md standing rules, with this owner request first:
+1. Fetch all remote branches and pull main.
+2. If docs/rotary-array.md is not on main, fetch branch cursor/rotary-array-brief-a7c0 and read that file from there.
+3. Read README sections 1-4, 2.7, 7, 10, and 12, STATUS.md, the newest COMS.md handoff, and docs/rotary-array.md in full.
+4. Run tools/cloud-check.sh before changing anything. If it fails, repair that first.
+
+Build the rotary array described in docs/rotary-array.md. Do not start the older Level 3 queue until that brief is done or clearly blocked.
+
+The owner should be able to open an example, see drivers facing out around a cabinet, read the cost, turn the sound around the cabinet, hear the level walk from driver to driver, and read the limits: the drivers stay still, moving-source pitch shift is not modeled, and the sound depends on where the listener sits.
+
+Do not claim this is a Leslie speaker or a new invention. Use only sourced catalog parts and prices. Keep the turning setting off by default so existing speakers stay the same.
+
+Before you stop: make STATUS.md true; update the wiki if structure changed; update track scores and the progress bar; post a new lead handoff at the top of COMS.md; commit and push.
+
+Reply in plain language: what I can do now that I could not before, what is still missing, and the progress bar.
+```
+
 ## Continue development (repo already attached)
 
 Use this when the same chat should keep going, or when you opened a **new** chat but already attached the repo. It is stricter than a bare **Go** — the agent re-reads the handoff, checks, queue, and progress bar.
@@ -64,6 +88,6 @@ Helpers do not update the overall progress bar unless the lead asks; they hand o
 - Owner reply: two or three plain sentences plus the progress bar
 - After that item (or when the chat is long): continue vs wrap per README §1.4; if wrap, point the owner at the **First session** or **Continue development** paste above
 
-The live queue is only in the newest `COMS.md` handoff — not duplicated here.
+The live queue is only in the newest `COMS.md` handoff — not duplicated here. The rotary-array brief is `docs/rotary-array.md`; the paste that starts that build is **Build the rotary array** above.
 
 Older COMS threads: `docs/coms-archive.md`.

@@ -202,6 +202,20 @@ pub struct SimulateResult {
     /// asked for the listening window and sound power.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cta2034: Option<Cta2034Report>,
+    /// Driver levels over one turn, when the design has a rotary setting.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rotary: Option<RotaryReport>,
+}
+
+/// Levels of each ring driver over one turn, plus the limits of the model.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct RotaryReport {
+    pub enabled: bool,
+    pub rpm: f64,
+    pub overlap_drivers: u32,
+    pub direction: String,
+    /// One row per sample of the turn; each row is the gain of every radiator.
+    pub turn_gains: Vec<Vec<f64>>,
 }
 
 /// The sound at the listening position in a room, in dB SPL at each frequency.
@@ -284,6 +298,7 @@ pub fn simulate_with_progress(
     if request.radiation == "point" {
         ignored.push("source direction is ignored".to_string());
     }
+    rotary_fidelity_notes(design, &mut ignored);
     if request.space == "half" || request.space == "full" || request.space == "step" {
     } else {
         issues.push(Issue::warning(
@@ -349,6 +364,7 @@ pub fn simulate_with_progress(
         directivity_index_db: None,
         in_room: None,
         cta2034: None,
+        rotary: rotary_report(design),
     };
 
     let outer = match registry.create_outer(
@@ -2084,6 +2100,46 @@ pub fn simulate_with_progress(
         directivity_index_db,
         in_room,
         cta2034,
+        rotary: rotary_report(design),
+    }
+}
+
+fn rotary_report(design: &DesignFile) -> Option<RotaryReport> {
+    let rotary = design.dsp.rotary.as_ref()?;
+    let n = design.speaker.radiators.len().max(1);
+    let overlap = rotary.overlap_drivers.max(1) as usize;
+    let steps = 64;
+    let turn_gains = (0..steps)
+        .map(|step| {
+            let phase = step as f64 / steps as f64;
+            seatlock_dsp::ring_gains(phase, n, overlap)
+        })
+        .collect();
+    Some(RotaryReport {
+        enabled: rotary.enabled,
+        rpm: rotary.rpm,
+        overlap_drivers: rotary.overlap_drivers,
+        direction: rotary.direction.clone(),
+        turn_gains,
+    })
+}
+
+fn rotary_fidelity_notes(design: &DesignFile, ignored: &mut Vec<String>) {
+    let Some(rotary) = design.dsp.rotary.as_ref() else {
+        return;
+    };
+    ignored.push("the drivers stay still".into());
+    ignored.push("the turning comes from fading the level from driver to driver".into());
+    ignored.push("moving-source pitch shift is not modeled".into());
+    ignored.push("the sound depends on where the listener sits".into());
+    ignored.push("the ordinary hi-fi score does not judge the rotating sound".into());
+    if rotary.enabled {
+        ignored.push(
+            "frequency graphs show the cabinet with the turning stopped, every ring driver at the same fixed level"
+                .into(),
+        );
+    } else {
+        ignored.push("this is the cabinet with the turning stopped".into());
     }
 }
 
@@ -4483,6 +4539,15 @@ pub fn listen_package(
         "fir_wavs": fir_wavs,
         "spl_1k_db": spl_1k,
         "correction_on": correction_on,
+        "rotary": design.dsp.rotary.as_ref().map(|rotary| {
+            serde_json::json!({
+                "enabled": rotary.enabled,
+                "rpm": rotary.rpm,
+                "overlap_drivers": rotary.overlap_drivers,
+                "direction": rotary.direction,
+                "speakers": design.speaker.radiators.len(),
+            })
+        }),
     })
 }
 

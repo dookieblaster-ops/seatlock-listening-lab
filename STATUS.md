@@ -1,11 +1,12 @@
 # Status
 
-Updated: 2026-12-05 (where-the-money-matters view; prior: front-and-back woofers 2026-12-04; progress bar; continue-vs-wrap; L3 optimizer internals #58; …)
+Updated: 2026-12-20 (rotary array built; prior: rotary-array brief; where-the-money-matters view 2026-12-05; front-and-back woofers 2026-12-04; progress bar; continue-vs-wrap; L3 optimizer internals #58; …)
 
 Keep this file true. Update it at the end of every session (README section 1.2).
 
 ## Where things stand
 
+- **Rotary array built** (Cursor, 2026-12-20, owner request of that day). Example `rotary-array`: outer shape `ring` (octagon extruded up), eight Dayton ND65-4 drivers facing out, turning off by default. ND65-4 fits the 80 mm faces (outer 2.52 in, cut-out 2.05 in, depth 1.89 in; catalog record and Parts Express page opened 2026-12-20, numbers unchanged). Catalog has no eight-channel board, so cost uses two KABD-4100 boards ($89.98 each, catalog 2026-11-10; the product page opened 2026-12-20 listed $95.98, still inside the 90-day window, catalog left unchanged so existing cost checks stay). Turning uses a Blackman window spanning four of eight slots; listen mode applies that gain every sample. Graphs and the hi-fi score are for the turning-stopped cabinet. Limits named on the page: still drivers, no moving-source pitch shift, sound depends on listening position. Not a Leslie speaker.
 - **Level 0 is complete.** The owner ran `bash start.sh` on the Linux Mint laptop on 2026-11-10 and reported "it runs". Assignment 2 was merged by Claude on 2026-11-10. The layout, worker, design load and save, and scripts exist. The test tone now comes from a fixed buffer inside the real-time kernel, and an offline audio check covers it.
 - **Level 1 milestone M1** is merged into `main` (Assignment 3, merged by Claude on 2026-11-10). One sealed driver can be simulated and graphed.
 - **Level 1 milestone M2** is merged into `main` (Assignment 4, merged by Claude on 2026-11-10). The cabinet can be viewed and exported for printing, and cost says the price is unknown until prices are filled in.
@@ -96,7 +97,7 @@ Keep this file true. Update it at the end of every session (README section 1.2).
 The work queue, with files and pitfalls, is the newest handoff at the top of `COMS.md` (also summarized in `docs/new-chat.md`). In short:
 
 0p. Helper stack #12–#19 merged; CHK-BEM-2 and CHK-BEM-3 on `main` 2026-11-16. High-ka rigid-sphere vs smooth series placed as a constant-element limit.
-0. **Next:** Level 3 remainder after where-the-money-matters (broader generator, track A undo/redo, or listen/limit polish). Optional BEM lit-gap only if it blocks (it does not today). Criton leftovers only if a source appears. PR Map/Cap/Rap stays labeled in FDTD; do not invent added PR mass. Soft-TPU loss skipped. Partitions in the optimizer wait on multi-chamber rebuild. Progress bar: `docs/progress-rubric.md` (overall 85%, Level 3 ≈ 79%, track I 86).
+0. **Next:** Rotary array is built (above). Then Level 3 remainder after where-the-money-matters (broader generator, track A undo/redo, or listen/limit polish). Optional BEM lit-gap only if it blocks (it does not today). Criton leftovers only if a source appears. PR Map/Cap/Rap stays labeled in FDTD; do not invent added PR mass. Soft-TPU loss skipped. Partitions in the optimizer wait on multi-chamber rebuild. Progress bar: `docs/progress-rubric.md` (overall 85%, Level 3 ≈ 79%, track I 86). Rotary is a playground experiment beside the Level 3 tracks; it does not change the bar.
 1. Research plan details as above.
 1a. Inside-shaping earn more: stronger-fault cabinets, listener-through-baffle objective, real 3D losses.
 2. Fast 3D leftovers: smaller exterior block; WebGPU on the owner's laptop.
@@ -111,6 +112,7 @@ The work queue, with files and pitfalls, is the newest handoff at the top of `CO
 
 The full history is in `docs/status-history.md`. The latest state:
 
+- 2026-12-20, Cursor cloud (build the rotary array): baseline `tools/cloud-check.sh` green before code (engine 341, browser 47, stable 1.100.1). Ring shape, `rotary-array` example, sample-accurate turning gains, labels, engine tests `seatlock-sim --test rotary`, RT walk test, browser `e2e/rotary.spec.ts`. ND65-4 page and spec opened; KABD-4100 page opened. After the change, `tools/cloud-check.sh` passed: engine 349, browser 48, stable 1.100.1. Actions Check green on #63 @ `d5c3117`.
 - 2026-12-05, Cursor cloud (lead Continue development): where-the-money-matters (`compare.money` + CostQuality button). Next cheaper/dearer priced catalog neighbor per driver, amplifier, DSP, and cabinet material; ranked by preference per dollar. Engine test on `mdf-box`; e2e `money-matters.spec.ts`. Track I 81→86; Level 3 ≈ 79%; overall 85%. `tools/cloud-check.sh` passed: engine 341, browser 47, stable 1.100.1. Actions Check green on #61; fast-forwarded to `main` (`0e01e97`).
 - 2026-12-04, Cursor cloud (lead Check COMS): skipped optional BEM high-ka lit-gap (does not block; CHK-BEM-2 still unclaimed above ka 0.5; everyday radiation stays baffle). Criton leftovers rechecked against the CSS assembly guide and the 10 May 2024 drawing already used: still no flare size, no lining resistivity, and the 0.47 µF is not a typed node list (do not read it off the drawing). Backup/protect-`main` still waits on the owner. Generator: sealed and ported boxes with the same woofer on the front and the back (shared chamber and processing, judged in a room; depth kept clear of both magnets). Page 3D-checks that family with the outside when it wins. Progress rubric taken onto `main` from `cursor/continue-dev-prompt-877b` (docs). Track I 78→81; Level 3 mean still rounds to 78%; overall 84%. `tools/cloud-check.sh` passed: engine 340, browser 46, stable 1.100.1. Generate in the browser finished in 245 s and the progress list named the new families.
 - 2026-11-29, Cursor cloud: continue-vs-wrap operating rule (#59 Check green; fast-forwarded to `main` as `393eaa0`). README 1.2 step 6 + 1.4 table; COMS lead standing rules; `docs/new-chat.md`; STATUS how-work-is-done. Docs only.
